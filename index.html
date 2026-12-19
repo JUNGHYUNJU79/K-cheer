@@ -315,6 +315,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .ahelp b{color:#7a5a00}
 #imgdlg{position:fixed;inset:0;background:rgba(20,10,40,.6);display:grid;place-items:center;z-index:99;padding:16px}
 #imgdlg[hidden]{display:none}
+#tvBtn[hidden]{display:none!important}
 #tv{position:fixed;inset:0;z-index:150;background:#f6f3ff;overflow:auto}#tv[hidden]{display:none}
 .tvin{max-width:1200px;margin:auto;padding:16px;display:grid;gap:12px}.tvtop{display:flex;justify-content:space-between;align-items:center}.tvtop h2{margin:0}
 .tvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tvbar input[type=password]{font:inherit;border:2px solid var(--line);border-radius:10px;padding:8px 10px;width:130px}.tvbar .seg{flex:0 1 auto}.tvbar .seg button{flex:0 0 auto;padding:8px 12px}
@@ -712,7 +713,7 @@ table.parts{width:100%;border-collapse:collapse;font-size:15px}
 <style>
 footer{max-width:1100px;margin:auto;padding:4px 16px 30px;color:var(--mute);font-size:14px}
 </style>
-<footer style="text-align:center">이 화면은 연습용 시뮬레이터예요. 실제 센서값은 주변 환경과 부품에 따라 다를 수 있어요.</footer>
+<footer style="text-align:center"><button id="tvBtn" hidden style="display:block;margin:0 auto 8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:700 13px NSR,sans-serif;color:var(--mute);cursor:pointer">🔒 선생님 보기</button>이 화면은 연습용 시뮬레이터예요. 실제 센서값은 주변 환경과 부품에 따라 다를 수 있어요.</footer>
 
 <script>
 {
@@ -1736,7 +1737,7 @@ document.fonts&&document.fonts.ready.then(build);if(document.fonts&&L.f!=='r'&&L
 })();</script>
 <script>(function(){
 const $=id=>document.getElementById(id);if(!window.SUBMIT_URL)return;
-const isT=/teacher/.test(location.hash+location.search);if(!isT)return;
+
 let rows=[],act='',cbn=0;const thumbs={};
 function jsonp(q){return new Promise((res,rej)=>{const cb='__tvcb'+(++cbn);const sc=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('시간 초과'))},30000);
   function cleanup(){clearTimeout(t);delete window[cb];sc.remove()}
@@ -1767,7 +1768,11 @@ $('tvLoad').onclick=async()=>{if(!key()){$('tvMsg').textContent='비밀번호를
   $('tvMsg').textContent='불러오는 중…';try{const d=await jsonp({key:key(),mode:'list'});if(!d||!d.ok){$('tvMsg').textContent=d&&d.error==='key'?'비밀번호가 달라요.':'불러오지 못했어요.';return}rows=d.rows||[];render()}catch(e){$('tvMsg').textContent='불러오지 못했어요. ('+e.message+')'}};
 $('tvKey').addEventListener('keydown',e=>{if(e.key==='Enter')$('tvLoad').click()});
 try{$('tvKey').value=sessionStorage.getItem('tvk')||''}catch(e){}
-$('tvAct').querySelector('button').setAttribute('aria-pressed','true');$('tv').hidden=false;if(key())$('tvLoad').click();
+$('tvAct').querySelector('button').setAttribute('aria-pressed','true');
+function openTV(){$('tv').hidden=false;if(key())$('tvLoad').click();else setTimeout(()=>$('tvKey').focus(),50)}
+const tb=$('tvBtn');if(tb){tb.hidden=false;tb.onclick=openTV}
+if(/teacher/.test(location.hash+location.search))openTV();
+window.addEventListener('hashchange',()=>{if(/teacher/.test(location.hash))openTV()});
 })();</script>
 </body>
 </html>
