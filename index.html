@@ -520,6 +520,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 button.mc{cursor:pointer}button.mc:hover{outline:2px solid #7b4dff}
 .mc.t{font:400 19px/1.1 NSRT,sans-serif;color:#2a1f45}
 .mc.used{opacity:.45}
+.mc{position:relative}.chb{position:absolute;top:3px;right:3px;background:#ff5a36;color:#fff;font:700 9.5px/1 NSR,sans-serif;padding:2px 5px 3px;border-radius:999px;pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.mc.used .chb{opacity:1}
+.mc.t .tsub{display:block;font:700 10.5px/1.2 NSR,sans-serif;color:#2a1f45;opacity:.7;margin-top:3px}.mc.t{flex-direction:column}
+.mb.me .mc.my{padding:3px;border:2px dashed #ff4f96;background:#fff}.mb.me .mc.my.has{border-style:solid;border-color:#c9b6ff;background:#fbf8ff}
+.mc.my textarea{width:100%;height:auto;max-height:100%;border:0;background:transparent;text-align:center;font:700 13.5px/1.25 NSR,sans-serif;color:var(--ink);outline:0;padding:0;resize:none;overflow:hidden;word-break:keep-all}
+.mc.my textarea::placeholder{color:#ff4f96;font-weight:700;font-size:12.5px}
+.mc.my:focus-within{outline:2px solid #7b4dff}
+.chnote{margin:-4px 0 12px;font-size:15px;color:#c2410c;font-weight:700}
 .mb.me{background:#c9b8ff;padding:4px}
 .mb.me .mc{background:#fbf8ff;font-weight:700}
 .mb.me .mc.core{background:#fff;color:#6a45e0;font:400 20px/1.1 NSRT,sans-serif}
@@ -636,7 +644,8 @@ table.parts{width:100%;border-collapse:collapse;font-size:15px}
 
 <div class="box pstep" id="psM">
 <h2>⓪ 만다라트로 아이디어 모으기</h2>
-<p class="goal">주변 칸의 아이디어 중 마음에 드는 것을 눌러 <b>가운데 칸</b>을 채워 보세요. 가운데 칸을 누르면 지워져요.</p>
+<p class="goal">주변 칸의 아이디어 중 마음에 드는 것을 눌러 <b>가운데 칸</b>을 채워 보세요. 가운데 칸을 누르면 지워져요. 마지막 칸 ✏️에는 <b>내 아이디어</b>를 직접 적을 수 있어요(8글자까지).</p>
+<p class="chnote">🔥 도전 표시는 만들기 조금 어려운 아이디어예요. 자신 있으면 골라 보세요!</p>
 <div class="mwrap"><div id="mgrid"></div></div>
 <div class="madd" style="justify-content:flex-end"><button class="big g" id="mcopy">만다라트 복사</button><button class="big g" id="mclr">초기화</button></div>
 <p id="mmsg" aria-live="polite" style="min-height:22px;font-weight:700;color:#7b4dff;margin:8px 0 0"></p>
@@ -1209,11 +1218,11 @@ function todo(){
   if(s===4){ok('기대 효과 2개 쓰기',!!(Q.ef1&&Q.ef2));ok('카드 복사 → 패들렛',!!Q.copied);op('아래 ⑤ 실제로 만들기')}
   $('todo').innerHTML=`<b class="tt">지금 할 일</b>`+it.map(([c,t],i)=>`<span class="${c}">${c==='opt'?'':`<i>${c==='ok'?'✓':i+1}</i>`}${t}</span>`).join('');
 }
-const MK={snd:['박수 감지','음악 반응','소리만큼 켜기','소리 크면 켜짐','박자 맞추기','조용하면 꺼짐','리듬 맞춤','응원 구호','사운드 센서'],
- tilt:['흔들기','기울이기','돌리기','두드리기','뒤집기','위아래 흔들기','좌우 흔들기','멈추면 꺼짐','기울기 센서','흔들면 반응'],
+const MK={snd:['박수 감지','음악 반응','소리만큼 켜기','소리 크면 켜짐','소리 단계별 색','조용하면 꺼짐','박수 치면 색 바꾸기','응원 구호','사운드 센서'],
+ tilt:['흔들기','기울이기','흔들 때마다 색 바뀜','두드리기','뒤집기','기울이면 깜빡','똑바로 들면 켜짐','멈추면 꺼짐','기울기 센서','흔들면 반응'],
  lux:['조도 센서','손으로 가리기','어두우면 켜짐','밝기 조절']};
 const MC={rbw:['무지개','랜덤 색','색 자동 변환','그라데이션'],wht:['흰색 빛'],pur:['보석색'],yel:['형광색']};
-const MP={blink:['깜빡임','반짝임','번쩍번쩍','번개','폭죽'],spin:['파도 효과','회오리','물결','돌리기'],eq:['소리만큼 켜기','한 칸씩 켜기']};
+const MP={blink:['깜빡임','반짝임','번쩍번쩍','번개','폭죽','기울이면 깜빡'],spin:['파도 효과','회오리','물결'],eq:['소리만큼 켜기','한 칸씩 켜기','소리 단계별 색']};
 function applyMandal(){
   const key=JSON.stringify(Q.mc);if(Q.mcApplied===key)return;Q.mcApplied=key;
   const has_=arr=>Q.mc.find(v=>arr.includes(v));
@@ -1250,44 +1259,50 @@ function chipRow(el,list,isOn,onPick,dot){
 
 /* ⓪ 만다라트 */
 const MT=[['빛','#FFE58F',['밝기 조절','깜빡임','무지개','그라데이션','네오픽셀','파도 효과','한 칸씩 켜기','한 가지 색']],
- ['소리','#FFB8CF',['박수 감지','음악 반응','소리만큼 켜기','소리 크면 켜짐','박자 맞추기','조용하면 꺼짐','리듬 맞춤','응원 구호']],
- ['동작','#CDEB9A',['흔들기','기울이기','돌리기','두드리기','뒤집기','위아래 흔들기','좌우 흔들기','멈추면 꺼짐']],
+ ['소리','#FFB8CF',['박수 감지','음악 반응','소리만큼 켜기','소리 크면 켜짐','소리 단계별 색','조용하면 꺼짐','박수 치면 색 바꾸기','응원 구호']],
+ ['동작','#CDEB9A',['흔들기','기울이기','흔들 때마다 색 바뀜','두드리기','뒤집기','기울이면 깜빡','똑바로 들면 켜짐','멈추면 꺼짐']],
  ['색상','#D9C6FF',['팀 색상','RGB 섞기','색 자동 변환','보석색','파스텔','형광색','랜덤 색','흰색 빛']],
- ['모양','#A8E6EE',['봉 모양','별 모양','하트 모양','크기','투명 케이스','손잡이','키링','이름 꾸미기']],
+ ['모양','#A8E6EE',['봉 모양','별 모양','하트 모양','크기','투명 케이스','손잡이','응원봉 이름표','이름 꾸미기']],
  ['센서','#FFCBA4',['사운드 센서','기울기 센서','조도 센서','센서값 확인','센서 2개 조합','손으로 가리기','어두우면 켜짐','흔들면 반응']],
  ['효과','#BCCBFF',['서서히 켜기','번쩍번쩍','반짝임','숨쉬기','물결','번개','폭죽','회오리']],
  ['활용','#B5EBCF',['콘서트','시험 전날','발표 전','운동회','파티','선물','가족 응원','졸업식']]];
 const POS=[0,1,2,3,5,6,7,8]; // 3x3 안에서 가운데(4)를 뺀 자리
+const MCH=new Set(['폭죽','형광색','파스텔','센서 2개 조합','음악 반응','응원 구호','두드리기','멈추면 꺼짐']);const MYI=7; // 가운데 마지막 칸 = 내 아이디어
+const chb=v=>MCH.has(v)?'<span class="chb">도전</span>':'';
 const light=(c,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*(1-t)+255*t).toString(16).padStart(2,'0')).join('');
 function mColor(txt){for(const[t,c,l]of MT)if(l.includes(txt))return c;return null}
 function rM(){
-  const used=new Set(Q.mc.filter(Boolean));const nextI=Q.mc.indexOf('');
+  const used=new Set(Q.mc.filter(Boolean));const nextI=Q.mc.slice(0,MYI).indexOf('');
   const blocks=[];
   for(let b=0;b<9;b++){
     if(b===4){
       const cells=[];for(let c=0;c<9;c++){
         if(c===4){cells.push(`<div class="mc core">K-<br>응원봉</div>`);continue}
         const k=POS.indexOf(c),v=Q.mc[k],col=v?mColor(v):null;
-        cells.push(`<button class="mc ${v?'':'empty'} ${k===nextI?'next':''}" data-me="${k}" ${col?`style="background:${light(col,.45)};box-shadow:inset 0 -6px 0 ${col}"`:''} aria-label="${v?esc(v)+' 지우기':'빈 칸'}">${v?esc(v):(k===nextI?'여기!':'?')}</button>`)}
+        if(k===MYI){cells.push(`<div class="mc my${v?' has':''}"><textarea id="mMy" maxlength="8" rows="2" placeholder="✏️ 내 아이디어" aria-label="내 아이디어 직접 쓰기 (8글자까지)">${esc(v||'')}</textarea>${chb(v)}</div>`);continue}
+        cells.push(`<button class="mc ${v?'':'empty'} ${k===nextI?'next':''}" data-me="${k}" ${col?`style="background:${light(col,.45)};box-shadow:inset 0 -6px 0 ${col}"`:''} aria-label="${v?esc(v)+' 지우기':'빈 칸'}">${v?esc(v):(k===nextI?'여기!':'?')}${chb(v)}</button>`)}
       blocks.push(`<div class="mb me">${cells.join('')}</div>`);continue}
     const [t,col,list]=MT[POS.indexOf(b)];
     const cells=[];for(let c=0;c<9;c++){
-      if(c===4){cells.push(`<div class="mc t" style="background:${col}">${t}</div>`);continue}
+      if(c===4){cells.push(`<div class="mc t" style="background:${col}">${t==='모양'?'모양<small class="tsub">(디자인 아이디어)</small>':t}</div>`);continue}
       const v=list[POS.indexOf(c)];
-      cells.push(`<button class="mc ${used.has(v)?'used':''}" data-idea="${esc(v)}" style="background:${light(col,.6)}">${esc(v)}</button>`)}
+      cells.push(`<button class="mc ${used.has(v)?'used':''}" data-idea="${esc(v)}" style="background:${light(col,.6)}">${esc(v)}${chb(v)}</button>`)}
     blocks.push(`<div class="mb" style="background:${col}">${cells.join('')}</div>`)}
   $('mgrid').innerHTML=blocks.join('');
   const w=$('mgrid').parentElement;if(!rM.c&&w.scrollWidth>w.clientWidth){w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;rM.c=1}
 }
 function mPut(v){v=String(v).trim();if(!v)return;
   if(Q.mc.includes(v)){$('mmsg').textContent='이미 가운데에 있는 아이디어예요.';return}
-  const i=Q.mc.indexOf('');if(i<0){$('mmsg').textContent='가운데 8칸이 다 찼어요! 바꾸고 싶으면 가운데 칸을 눌러 지우세요.';return}
-  Q.mc[i]=v;saveQ();$('mmsg').textContent=Q.mc.indexOf('')<0?'가운데 8칸 완성! 다음 단계로 가 보세요.':'';rM();steps()}
+  const i=Q.mc.slice(0,MYI).indexOf('');if(i<0){$('mmsg').textContent=Q.mc[MYI]?'가운데 8칸이 다 찼어요! 바꾸고 싶으면 가운데 칸을 눌러 지우세요.':'7칸이 다 찼어요! 마지막 칸 ✏️에는 내 아이디어를 직접 적어 보세요.';return}
+  Q.mc[i]=v;saveQ();$('mmsg').textContent=mDoneMsg();rM();steps()}
+function mDoneMsg(){return Q.mc.filter(Boolean).length===8?'가운데 8칸 완성! 다음 단계로 가 보세요.':(Q.mc.slice(0,MYI).indexOf('')<0&&!Q.mc[MYI]?'마지막 칸 ✏️에 내 아이디어를 적어 보세요.':'')}
+$('mgrid').addEventListener('keydown',e=>{if(e.target.id==='mMy'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('mgrid').addEventListener('input',e=>{if(e.target.id!=='mMy')return;if(/\n/.test(e.target.value))e.target.value=e.target.value.replace(/\n/g,'');const v=e.target.value.slice(0,8);Q.mc[MYI]=v.trim();saveQ();e.target.parentElement.classList.toggle('has',!!Q.mc[MYI]);const old=e.target.parentElement.querySelector('.chb');if(old)old.remove();if(MCH.has(Q.mc[MYI]))e.target.insertAdjacentHTML('afterend',chb(Q.mc[MYI]));$('mmsg').textContent=mDoneMsg();steps()});
 $('mgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.idea!=null)mPut(b.dataset.idea);
   else if(b.dataset.me!=null){const k=+b.dataset.me;if(Q.mc[k]){Q.mc[k]='';saveQ();$('mmsg').textContent='';rM();steps()}}});
 $('mclr').addEventListener('click',()=>{Q.mc=Array(8).fill('');saveQ();$('mmsg').textContent='';rM();steps()});
-$('mcopy').addEventListener('click',()=>{const p=Q.mc.filter(Boolean);
+$('mcopy').addEventListener('click',()=>{const p=Q.mc.slice(0,MYI).filter(Boolean);if(Q.mc[MYI])p.push(Q.mc[MYI]+'(내 아이디어)');
   const txt=`[나의 만다라트] 가운데: K-응원봉\n고른 아이디어: ${p.join(', ')||'(아직 없음)'}`;
   const r=$('raw');r.value=txt;r.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}
   if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(()=>{});
