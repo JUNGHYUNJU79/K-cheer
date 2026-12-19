@@ -397,7 +397,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <label class="ledtxt" id="ledT2w" hidden>아래 줄<input id="ledText2" maxlength="60" value="💖 사랑해 💖"></label>
 <div class="pxrow"><b>예시 문구</b><div class="seg cattab" id="ledExTabs"></div><div class="chips" id="ledEx"></div></div>
 <div class="pxrow"><b>글씨체</b><div class="seg fontseg" id="ledFont"><button data-f="dot" style="font-family:monospace">도트체</button><button data-f="r" style="font-family:NSRT,NSR">둥근체</button><button data-f="bh" style="font-family:LBH">굵은체</button><button data-f="ju" style="font-family:LJU">귀여운체</button><button data-f="pen" style="font-family:LPEN;font-size:20px">손글씨</button><button data-f="br" style="font-family:LBR;font-size:20px">붓글씨</button></div></div>
-<div class="pxrow"><b>글자색</b><div class="pal" id="ledCol"></div><label class="pxc"><input type="checkbox" id="ledRb"> 무지개</label></div>
+<div class="pxrow"><b id="ledColT">글자색</b><div class="pal" id="ledCol"></div><label class="pxc"><input type="checkbox" id="ledRb"> 무지개</label></div>
+<div class="pxrow" id="ledCol2W" hidden><b>아래 줄 글자색</b><div class="pal" id="ledCol2"></div></div>
 <div class="pxrow"><b>2색 그라데이션 <small style="font-weight:400;color:var(--mute)">위→아래로 두 색이 섞여요</small></b><div class="chips grchips" id="ledGr"></div></div>
 <div class="pxrow"><b>팀 색 2가지 조합 <small style="font-weight:400;color:var(--mute)">누르면 위→아래 두 색으로 바뀌어요</small></b><div class="chips grchips" id="ledTeam"></div></div>
 <div class="pxrow"><b>테두리</b><div class="seg" id="ledOl"><button data-o="none">없음</button><button data-o="w">흰색 테두리</button><button data-o="d">진한 테두리</button></div></div>
@@ -1660,7 +1661,7 @@ const SP={"💖": ["................", "..RRRR....RRRR..", ".RRRRRR..RRRRRR.", "
 const SPN={"💖": "하트", "⭐": "별", "👑": "왕관", "🎵": "음표", "🐱": "고양이", "🐻": "곰", "🐰": "토끼", "🌸": "꽃", "✨": "반짝반짝", "✦": "반짝이", "😊": "웃는 얼굴", "🍀": "클로버", "🎀": "리본", "🔦": "응원봉", "🌈": "무지개", "🎤": "마이크", "☁": "구름", "🍬": "별사탕", "💕": "하트 여러 개", "🧸": "왕관 쓴 곰", "🫰": "손하트", "💗": "무지개 하트", "⚽": "축구공", "⚾": "야구공", "🏀": "농구공", "🏐": "배구공", "🏆": "트로피", "🏅": "금메달", "📯": "호루라기", "🚩": "응원 깃발", "🎮": "게임패드", "📷": "카메라", "🎬": "영화 슬레이트", "🔔": "알림 종", "▶": "재생 버튼", "📺": "TV", "🎉": "축하 폭죽", "🎂": "생일 케이크", "🎓": "학사모", "📚": "책", "✏": "연필", "💯": "100점", "👏": "박수", "🔥": "불꽃", "💪": "힘내", "⚡": "번개", "💐": "꽃다발"};
 const SPC={"💖": "idol", "⭐": "idol", "👑": "idol", "🎵": "idol", "🐱": "idol", "🐻": "idol", "🐰": "idol", "🌸": "idol", "✨": "idol", "✦": "idol", "😊": "idol", "🍀": "idol", "🎀": "idol", "🔦": "idol", "🌈": "idol", "🎤": "idol", "☁": "idol", "🍬": "idol", "💕": "idol", "🧸": "idol", "🫰": "idol", "💗": "idol", "⚽": "sport", "⚾": "sport", "🏀": "sport", "🏐": "sport", "🏆": "sport", "🏅": "sport", "📯": "sport", "🚩": "sport", "👏": "sport", "🔥": "sport", "💪": "sport", "⚡": "sport", "🎮": "creator", "📷": "creator", "🎬": "creator", "🔔": "creator", "▶": "creator", "📺": "creator", "🎉": "creator", "🎂": "school", "🎓": "school", "📚": "school", "✏": "school", "💯": "school", "💐": "school"};
 const MYK=['①','②','③','④','⑤','⑥'];
-let L={t:'최고야 💖 사랑해 ✨',c:'#ff2d55',rb:false,m:'scroll',s:5,r:20,neon:true,my:{},myi:0,f:'dot',two:false,t2:'💖 사랑해 💖',ol:'none',gr:-1,bs:5};try{Object.assign(L,JSON.parse(localStorage.getItem('ledsign')||'{}'))}catch(e){}
+let L={t:'최고야 💖 사랑해 ✨',c:'#ff2d55',rb:false,m:'scroll',s:5,r:20,neon:true,my:{},myi:0,f:'dot',two:false,t2:'💖 사랑해 💖',ol:'none',gr:-1,bs:5,c2:'#7fd8ff'};try{Object.assign(L,JSON.parse(localStorage.getItem('ledsign')||'{}'))}catch(e){}
 L.my=L.my||{};L.myi=L.myi||0;if(L.r===14)L.r=16;if(L.sc===undefined){L.sc=L.m==='scroll';L.bl=L.m==='blink'}if(!(L.v>=2)){L.f='dot';L.v=2}if(!(L.v>=3)){L.r=({16:24,20:28,28:32,40:40})[L.r]||28;L.v=3;try{localStorage.setItem('ledsign',JSON.stringify(L))}catch(e){}}if(L.ol==null)L.ol='none';if(L.gr==null)L.gr=-1;
 const PASTEL=['#ffb3d1','#c8b6ff','#a8f0d8','#fff3a0','#ffcba4'];
 const GR=[['핑크→보라','#ff8fc8','#9b5de5'],['하늘→민트','#7fd8ff','#7ff0c8'],['레몬→피치','#fff3a0','#ff9f6b'],['라벤더→핑크','#c8b6ff','#ff6bb5'],['빨강→노랑','#ff2d55','#ffd60a'],
@@ -1723,8 +1724,8 @@ function frame(t){requestAnimationFrame(frame);if($('a5').hidden&&!$('ledWrap').
   if(ogKey!==key){ogKey=key;ogc.width=W;ogc.height=H;const o=ogc.getContext('2d');o.fillStyle='#000';o.fillRect(0,0,W,H);o.fillStyle=L.neon?'#121212':'#262626';o.beginPath();for(let cx=0;cx<=cols;cx++)for(let cy=0;cy<RTv;cy++){const px=cx*ds+ds/2,py=py0+cy*ds+ds/2;o.moveTo(px+rad,py);o.arc(px,py,rad,0,7)}o.fill()}
   lx.globalCompositeOperation='source-over';lx.globalAlpha=1;lx.drawImage(ogc,0,0);
   if(!on){perf.n++;perf.t+=performance.now()-t0;return}
-  const g2=L.gr>=0&&GR[L.gr]?[hx(GR[L.gr][1]),hx(GR[L.gr][2])]:null,base=hx(/^#[0-9a-f]{6}$/i.test(L.c)?L.c:'#ff2d55');
-  const tcol=(cx,cy,li)=>{if(L.rb)return hsl2((cx*6+li*40+t*0.08)%360,100,60);if(g2){const f=R>1?cy/(R-1):0;return[0,1,2].map(i=>Math.round(g2[0][i]+(g2[1][i]-g2[0][i])*f))}return base};
+  const g2=L.gr>=0&&GR[L.gr]?[hx(GR[L.gr][1]),hx(GR[L.gr][2])]:null,base=hx(/^#[0-9a-f]{6}$/i.test(L.c)?L.c:'#ff2d55'),base2=hx(/^#[0-9a-f]{6}$/i.test(L.c2||'')?L.c2:'#7fd8ff'),two2=L.two&&LS===lines&&LS.length>1;
+  const tcol=(cx,cy,li)=>{if(L.rb)return hsl2((cx*6+li*40+t*0.08)%360,100,60);if(g2){const f=R>1?cy/(R-1):0;return[0,1,2].map(i=>Math.round(g2[0][i]+(g2[1][i]-g2[0][i])*f))}return two2&&li===1?base2:base};
   const lit=[];
   LS.forEach((mp,li)=>{const bwl=mp.length,y0=yOff+li*(R+gap);let start;
     if(L.sc){const span=bwl+cols;start=Math.floor(off%span)-cols}else start=Math.floor((bwl-cols)/2);
@@ -1741,18 +1742,20 @@ function frame(t){requestAnimationFrame(frame);if($('a5').hidden&&!$('ledWrap').
     lx.fillStyle='rgba(255,255,255,.55)';lx.beginPath();lit.forEach(([x,y,c,a])=>{if(a<0.7)return;lx.moveTo(x+rad*0.3,y);lx.arc(x,y,rad*0.3,0,7)});lx.fill()}
   else lit.forEach(([x,y,c,a])=>{lx.fillStyle=rgba(c,a,0);lx.beginPath();lx.arc(x,y,rad,0,7);lx.fill()});
   perf.n++;perf.t+=performance.now()-t0}
-function ui(){bsUI();$('ledText').value=L.t;$('ledRb').checked=L.rb;$('ledSpd').value=L.s;mseg();seg('ledRes','r',L.r);seg('ledNeon','v',L.neon?1:0);seg('ledFont','f',L.f);seg('ledOl','o',L.ol);grMark();$('ledText2').value=L.t2;seg('ledLines','l',L.two?2:1);$('ledT2w').hidden=!L.two;$('ledL1').textContent=L.two?'위 줄':'문구';mark('ledCol',L.c)}
-pal('ledCol',[...new Set(COL.slice(1).concat(PASTEL))],L.c,c=>{L.c=c;L.rb=false;L.gr=-1;$('ledRb').checked=false;mark('ledCol',c);grMark();lv()});
+function ui(){bsUI();c2UI();mark('ledCol2',L.gr>=0||L.rb?'':L.c2);$('ledText').value=L.t;$('ledRb').checked=L.rb;$('ledSpd').value=L.s;mseg();seg('ledRes','r',L.r);seg('ledNeon','v',L.neon?1:0);seg('ledFont','f',L.f);seg('ledOl','o',L.ol);grMark();$('ledText2').value=L.t2;seg('ledLines','l',L.two?2:1);$('ledT2w').hidden=!L.two;$('ledL1').textContent=L.two?'위 줄':'문구';mark('ledCol',L.c)}
+pal('ledCol',[...new Set(COL.slice(1).concat(PASTEL))],L.c,c=>{L.c=c;L.rb=false;L.gr=-1;$('ledRb').checked=false;mark('ledCol',c);mark('ledCol2',L.c2);grMark();lv()});
+pal('ledCol2',[...new Set(COL.slice(1).concat(PASTEL))],L.c2,c=>{L.c2=c;L.rb=false;L.gr=-1;$('ledRb').checked=false;mark('ledCol2',c);mark('ledCol',L.c);grMark();lv()});
+function c2UI(){$('ledCol2W').hidden=!L.two;$('ledColT').textContent=L.two?'위 줄 글자색':'글자색'}
 const grB=(g,i)=>`<button data-g="${i}"><i style="background:linear-gradient(${g[1]} 50%,${g[2]} 50%)"></i>${g[0]}</button>`;
 $('ledGr').innerHTML=`<button data-g="-1">끄기</button>`+GR.slice(0,GRN).map((g,i)=>grB(g,i).replace(' 50%,',',').replace(' 50%)',')')).join('');$('ledTeam').innerHTML=GR.slice(GRN).map((g,i)=>grB(g,i+GRN)).join('');
 function grMark(){document.querySelectorAll('#ledGr button,#ledTeam button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===L.gr))}
-$('ledTeam').onclick=$('ledGr').onclick=e=>{const b=e.target.closest('button');if(!b)return;L.gr=+b.dataset.g;if(L.gr>=0){L.rb=false;$('ledRb').checked=false;mark('ledCol','')}else mark('ledCol',L.c);grMark();lv()};
+$('ledTeam').onclick=$('ledGr').onclick=e=>{const b=e.target.closest('button');if(!b)return;L.gr=+b.dataset.g;if(L.gr>=0){L.rb=false;$('ledRb').checked=false;mark('ledCol','');mark('ledCol2','')}else{mark('ledCol',L.c);mark('ledCol2',L.c2)}grMark();lv()};
 $('ledOl').onclick=e=>{const b=e.target.closest('button');if(!b)return;L.ol=b.dataset.o;seg('ledOl','o',L.ol);build();lv()};
 $('ledText').oninput=e=>{L.t=e.target.value;build();lv()};$('ledText2').oninput=e=>{L.t2=e.target.value;build();lv()};
 let lastInp='ledText';
 $('ledName').onmousedown=e=>e.preventDefault();
 $('ledName').onclick=()=>{const inp=$(L.two?lastInp:'ledText');let v=inp.value;if(!v.startsWith('○○')){v=('○○ '+v).slice(0,60)}inp.value=v;if(inp.id==='ledText2')L.t2=v;else L.t=v;build();lv();try{inp.focus();inp.setSelectionRange(0,2)}catch(_){}};['ledText','ledText2'].forEach(id=>$(id).addEventListener('focus',()=>lastInp=id));
-$('ledLines').onclick=e=>{const b=e.target.closest('button');if(!b)return;L.two=b.dataset.l==='2';seg('ledLines','l',b.dataset.l);$('ledT2w').hidden=!L.two;$('ledL1').textContent=L.two?'위 줄':'문구';if(!L.two)lastInp='ledText';build();lv()};$('ledRb').onchange=e=>{L.rb=e.target.checked;if(L.rb){L.gr=-1;grMark()}lv()};
+$('ledLines').onclick=e=>{const b=e.target.closest('button');if(!b)return;L.two=b.dataset.l==='2';seg('ledLines','l',b.dataset.l);$('ledT2w').hidden=!L.two;$('ledL1').textContent=L.two?'위 줄':'문구';if(!L.two)lastInp='ledText';c2UI();build();lv()};$('ledRb').onchange=e=>{L.rb=e.target.checked;if(L.rb){L.gr=-1;grMark()}lv()};
 $('ledSpd').oninput=e=>{L.s=+e.target.value;lv()};
 function bsUI(){$('ledBs').value=L.bs||5;$('ledBs').disabled=!L.bl;$('ledBsW').style.opacity=L.bl?1:.45;$('ledBsN').textContent=L.bl?['아주 느리게','느리게','보통','빠르게','아주 빠르게'][Math.min(4,Math.floor(((L.bs||5)-1)/2))]:'(깜빡이기를 켜면 쓸 수 있어요)'}
 $('ledBs').oninput=e=>{L.bs=+e.target.value;blink=0;bsUI();lv()};
