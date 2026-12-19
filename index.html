@@ -243,6 +243,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .ledctl{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px}
 .ledtxt{display:grid;gap:6px;font-weight:700}.ledtxt input{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
 #ledSpd{width:100%}
+.akind{display:grid;gap:6px;margin-bottom:4px}.akind .seg button{font-size:15px}
 .lsg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .lsg button{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;font:700 15px NSR,sans-serif;color:var(--ink);cursor:pointer}
 .lsg button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
@@ -347,7 +348,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div id="tvView" hidden><div class="tvvin"><div class="tvvhead"><b id="tvvTitle"></b><button class="lbtn g" id="tvvX">✕ 닫기</button></div><div id="tvvBody"></div><div class="arow" id="tvvBtns"></div></div></div></div>
 <section id="act" hidden>
 <div id="a0">
-<div class="apick"><button data-a="1" style="--c:#ff4f9a"><b>활동 1</b><span>응원봉 소개서</span><small>내가 좋아하는 가수의 응원봉을 조사해서 소개해요</small></button><button data-a="4" style="--c:#ff8a3d"><b>활동 2</b><span>픽셀 응원카드</span><small>칸을 칠해서 나만의 응원카드를 만들어요</small></button><button data-a="5" style="--c:#3d8bff"><b>활동 3</b><span>LED 전광판</span><small>응원 문구가 흘러가는 전광판을 만들어요</small></button><button data-a="3" style="--c:#16a34a"><b>자료</b><span>세대별 응원봉</span><small>아이돌 세대마다 응원봉이 어떻게 달라졌는지 살펴봐요</small></button></div></div>
+<div class="apick"><button data-a="1" style="--c:#ff4f9a"><b>활동 1</b><span>응원봉 소개서</span><small>좋아하는 가수나 스포츠팀의 응원 도구를 조사해서 소개해요</small></button><button data-a="4" style="--c:#ff8a3d"><b>활동 2</b><span>픽셀 응원카드</span><small>칸을 칠해서 나만의 응원카드를 만들어요</small></button><button data-a="5" style="--c:#3d8bff"><b>활동 3</b><span>LED 전광판</span><small>응원 문구가 흘러가는 전광판을 만들어요</small></button><button data-a="3" style="--c:#16a34a"><b>자료</b><span>세대별 응원봉</span><small>아이돌 세대마다 응원봉이 어떻게 달라졌는지 살펴봐요</small></button></div></div>
 <div class="ahead" id="ah1" hidden><button class="aback" data-a="0">← 활동 목록</button><div class="box"><h2>활동 1 · 응원봉 소개서</h2><p class="goal" style="margin:0">칸을 채우고 사진을 넣은 뒤 [사진+글 그림으로 저장] → 패들렛에 올려요.</p></div></div>
 <div class="ahead" id="ah4" hidden><button class="aback" data-a="0">← 활동 목록</button><div class="box"><h2>활동 2 · 픽셀 응원카드</h2><p class="goal" style="margin:0">색을 고르고 칸을 칠해요. 다 만들면 [그림으로 저장] → 패들렛에 올려요.</p></div></div>
 <div class="ahead" id="ah5" hidden><button class="aback" data-a="0">← 활동 목록</button><div class="box"><h2>활동 3 · LED 전광판</h2><p class="goal" style="margin:0">문구를 쓰고 귀여운 그림으로 꾸며요. [▶ 전체 화면으로 보기]를 누르고 휴대폰을 가로로 들면 진짜 전광판이 돼요.</p></div></div>
@@ -355,8 +356,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div class="ahead" id="ah2" hidden><button class="aback" data-a="0">← 활동 목록</button><div class="box"><h2>활동 2 · 응원봉 타임라인</h2><p class="goal" style="margin:0">키워드로 사진을 찾아보고, 단계마다 특징을 내 말로 적어요. 다 쓰면 [사진+글 그림으로 저장] → 패들렛에 올려요.</p></div></div>
 <div id="a1" class="a1" hidden>
 <div class="af">
-<label>아이돌 이름<input id="f0" placeholder="예) 내가 좋아하는 가수"></label>
-<label>응원봉 이름<input id="f1" placeholder="공식 응원봉 이름"></label>
+<div class="akind"><b>누구의 응원 도구를 소개할까요?</b><div class="seg" id="aKind"><button data-k="idol">🎤 아이돌·가수</button><button data-k="sport">⚽ 스포츠팀·선수</button></div></div>
+<label><span id="fl0">아이돌 이름</span><input id="f0" placeholder="예) 내가 좋아하는 가수"></label>
+<label><span id="fl1">응원봉 이름</span><input id="f1" placeholder="공식 응원봉 이름"></label>
 <label>색상 변화<small>어떤 색으로 바뀌나요?</small><input id="f2"></label>
 <label>특별한 점<small>다른 응원봉과 다른 기능은?</small><input id="f3"></label>
 <label>응원의 의미<small>이 응원봉에 담긴 마음은?</small><textarea id="f4" rows="2"></textarea></label>
@@ -1461,7 +1463,8 @@ if(saved==='parts'){view('ard');showParts()}else if(M.some(m=>m.id===saved)){cur
 <script>
 (function(){
 const g=id=>document.getElementById(id);
-const LB=['아이돌 이름','응원봉 이름','색상 변화','특별한 점','응원의 의미'];
+const LBI=['아이돌 이름','응원봉 이름','색상 변화','특별한 점','응원의 의미'],LBS=['팀·선수 이름','응원 도구 이름','색상 변화','특별한 점','응원의 의미'];
+let LB=LBI;window.__LBget=()=>LB;
 const TL=[
  {t:'아날로그',c:'#ff8a3d',k:['응원 풍선','우비 응원','종이 슬로건'],q:'사진을 찾고, 이때 응원 도구의 특징을 적어요.',h:'빛이 없어서 밤에는 잘 안 보였다'},
  {t:'초기 LED',c:'#ffc400',k:['야광봉','LED 스틱'],q:'스위치를 직접 눌러야 했던 야광봉을 찾고, 한계점을 적어요.',h:'사람이 직접 조작해야 해서 전체 제어가 안 됐다'},
@@ -1473,11 +1476,18 @@ const save=()=>{try{localStorage.setItem('act1',JSON.stringify(A))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const isr=q=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);
 g('tl').innerHTML=TL.map((s,i)=>`<div class="tc" style="--c:${s.c}"><span class="no">${i+1}단계</span><h3>${s.t}</h3>${i<3?`<div class="ph" data-s="${i}"></div>`:''}${s.k.length?`<div class="kw">${s.k.map(k=>`<a href="${isr(k)}" target="_blank" rel="noopener">${k}</a>`).join('')}</div>`:''}<p class="q">${s.q}</p><textarea data-i="${i}"${i===3?' class="big"':''} placeholder="${i<3?'특징이나 한계점을 내 말로 적어 보세요':'나만의 미래 응원봉 아이디어'}"></textarea><details><summary>예시 보기</summary>${esc(s.h)}</details></div>`).join('');
+function kind(k){A.k=k;LB=k==='sport'?LBS:LBI;g('aKind').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  g('fl0').textContent=LB[0];g('fl1').textContent=LB[1];
+  g('f0').placeholder=k==='sport'?'예) 좋아하는 야구팀, 축구팀, 배구 선수':'예) 내가 좋아하는 가수';
+  g('f1').placeholder=k==='sport'?'예) 응원봉, 막대풍선, 응원 타월 이름':'공식 응원봉 이름';
+  g('f3').placeholder=k==='sport'?'예) 경기장 전광판과 함께 빛나요':'';prev()}
 function prev(){
   g('aprev').innerHTML=LB.map((l,i)=>`<li>${l} : ${A.f[i]?esc(A.f[i]):'<span>아직 안 적었어요</span>'}</li>`).join('');
-  g('aimg').href=isr((A.f[0]||'아이돌')+' '+(A.f[1]||'응원봉'));
+  g('aimg').href=isr(A.k==='sport'?((A.f[0]||'야구')+' '+(A.f[1]||'응원봉')):((A.f[0]||'아이돌')+' '+(A.f[1]||'응원봉')));
 }
+g('aKind').onclick=e=>{const b=e.target.closest('button');if(b){kind(b.dataset.k);save()}};
 LB.forEach((l,i)=>{const e=g('f'+i);e.value=A.f[i]||'';e.addEventListener('input',()=>{A.f[i]=e.value;save();prev()})});
+kind(A.k||'idol');
 document.querySelectorAll('#tl textarea').forEach(e=>{const i=+e.dataset.i;e.value=A.t[i]||'';e.addEventListener('input',()=>{A.t[i]=e.value;save()})});
 function tab(a){if(a==='2')a='0';A.tab=a;save();g('a0').hidden=a!=='0';['1','2','3','4','5'].forEach(k=>{g('a'+k).hidden=a!==k;g('ah'+k).hidden=a!==k});window.scrollTo(0,0)}
 document.querySelectorAll('.apick button,.aback').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.a)));
@@ -1539,10 +1549,10 @@ g('subGo').onclick=async()=>{const n=g('subNum').value.trim(),a=g('subName').val
   catch(e){msg.style.color='#b4235f';msg.textContent='제출이 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요.'}
   setTimeout(()=>g('subGo').disabled=false,3000)};
 g('dx').onclick=()=>g('imgdlg').hidden=true;
-const LB=['아이돌 이름','응원봉 이름','색상 변화','특별한 점','응원의 의미'];
+const LBX=()=>(window.__LBget?window.__LBget():['아이돌 이름','응원봉 이름','색상 변화','특별한 점','응원의 의미']);
 function val(id){return(g(id).value||'').trim()}
 g('aimg1').addEventListener('click',async()=>{
-  const f=[0,1,2,3,4].map(i=>val('f'+i));if(f.some(v=>!v)){g('am1').style.color='#b4235f';g('am1').textContent='빈 칸을 모두 채워 주세요.';return}
+  const LB=LBX();const f=[0,1,2,3,4].map(i=>val('f'+i));if(f.some(v=>!v)){g('am1').style.color='#b4235f';g('am1').textContent='빈 칸을 모두 채워 주세요.';return}
   await document.fonts.ready;const W=800,pad=32,im=await img(P.s),c=document.createElement('canvas'),x=c.getContext('2d');
   x.font='700 24px '+FB;const lines=LB.map((l,i)=>wrap(x,l+' : '+f[i],W-pad*2-24));
   let ih=0,iw=0;if(im){iw=Math.min(W-pad*2,im.width*1.5);ih=im.height*iw/im.width;if(ih>440){ih=440;iw=im.width*ih/im.height}}
