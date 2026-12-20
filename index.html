@@ -909,11 +909,22 @@ function neoRing(cx,cy,cols){
   for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,x=cx+28*Math.cos(a),y=cy+28*Math.sin(a),c=cols&&cols[i];
     g+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="3" fill="${c||'#e9e6dc'}" stroke="#777" stroke-width="1"${c?` style="filter:drop-shadow(0 0 6px ${c})"`:''}/>`}
   return g}
+// 연습판 3색 LED: GND와 각 색 핀이 맞게 꽂히면 그 색이 켜져요 (R+G+B = 흰색)
+function wRgb(p,s){
+  const e=lpEval('rgb',s),gnd=e.ok[3],lit=[0,1,2].map(i=>gnd&&e.ok[i]?255:0),on=lit.some(v=>v);
+  const cx=p.x+p.pw+48,cy=p.y+34,col=`rgb(${lit.join(',')})`;
+  let g=`<defs><filter id="wBl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter></defs>`;
+  if(on)g+=`<circle cx="${cx}" cy="${cy}" r="32" fill="${col}" opacity=".75" filter="url(#wBl)"/>`;
+  g+=`<path d="M${cx-18} ${cy+4}v-6a18 18 0 0 1 36 0v6z" fill="${on?col:'#e9e9ef'}" stroke="${on?'#fff':'#bbb'}" stroke-width="2"/><rect x="${cx-21}" y="${cy+4}" width="42" height="6" rx="2" fill="${on?col:'#dcdce4'}" stroke="#bbb"/>`;
+  [-12,-4,4,12].forEach(dx=>g+=`<line x1="${cx+dx}" y1="${cy+10}" x2="${cx+dx}" y2="${cy+22}" stroke="#aaa" stroke-width="2"/>`);
+  const nm=['빨','초','파'].filter((_,i)=>lit[i]);
+  g+=`<text x="${cx}" y="${cy+38}" text-anchor="middle" font-size="11" font-weight="700" fill="${on?'#fff':'#bbb'}">${!gnd?'GND부터 연결':on?(nm.length===3?'흰색 켜짐!':nm.join('+')+' 켜짐'):'색 핀을 연결'}</text>`;
+  return g}
 function wLayout(ids,extra=0){
   const W=760,gap=22,pos={};
   const grp={up:ids.filter(i=>wSide(i)==='up'),down:ids.filter(i=>wSide(i)==='down')};
   const upH=grp.up.length?0:-170;
-  const place=(list,y)=>{const exOf=id=>extra||(id==='neo'?100:0);const ws=list.map(id=>Math.max(130,WP[id].pins.length*46+20)+exOf(id));const tot=ws.reduce((a,b)=>a+b,0)+gap*Math.max(0,list.length-1);let x=Math.max(10,(W-tot)/2);list.forEach((id,i)=>{pos[id]={x,y,w:ws[i],pw:ws[i]-exOf(id)};x+=ws[i]+gap})};
+  const place=(list,y)=>{const exOf=id=>extra||(id==='neo'?100:id==='rgb'?96:0);const ws=list.map(id=>Math.max(130,WP[id].pins.length*46+20)+exOf(id));const tot=ws.reduce((a,b)=>a+b,0)+gap*Math.max(0,list.length-1);let x=Math.max(10,(W-tot)/2);list.forEach((id,i)=>{pos[id]={x,y,w:ws[i],pw:ws[i]-exOf(id)};x+=ws[i]+gap})};
   place(grp.up,70);
   const off=upH;place(grp.down,off+BY.bot+110);
   return{pos,off,vy:grp.up.length?58:0,h:off+BY.bot+110+(grp.down.length?90:10)};
@@ -947,7 +958,7 @@ function wDraw0(el){
   BOT.forEach((n,i)=>{g+=`<circle class="hole hp" data-p="B.${i}" cx="${px(i)}" cy="${BY.bot}" r="8" fill="#e8c76a" stroke="#8a6d1f"/><text x="${px(i)}" y="${BY.bot-16}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="JetBrains Mono" pointer-events="none">${n}</text>`});
   g+='</g>';
   // 부품
-  s.ids.forEach(id=>{const p=L.pos[id],up=wSide(id)==='up';g+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="80" rx="12" fill="#222" stroke="#555"/>${s.live?`<defs><filter id="lpBl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter></defs>`+lpVis(id,p,s):(id==='neo'?neoRing(p.x+p.pw+50,p.y+40,s.ok?[...Array(8)].map((_,i)=>`hsl(${i*45} 100% 55%)`):null):'')}<text x="${p.x+p.pw/2}" y="${up?p.y+28:p.y+62}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${WP[id].n}</text>`;
+  s.ids.forEach(id=>{const p=L.pos[id],up=wSide(id)==='up';g+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="80" rx="12" fill="#222" stroke="#555"/>${s.live?`<defs><filter id="lpBl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter></defs>`+lpVis(id,p,s):(id==='neo'?neoRing(p.x+p.pw+50,p.y+40,lpEval('neo',s).work?[...Array(8)].map((_,i)=>`hsl(${i*45} 100% 55%)`):null):id==='rgb'?wRgb(p,s):'')}<text x="${p.x+p.pw/2}" y="${up?p.y+28:p.y+62}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${WP[id].n}</text>`;
     WP[id].pins.forEach((pn,i)=>{const[x,y]=endXY(L,id,i);const blank=id==='lux'&&pn[0]==='+';g+=`<text x="${x}" y="${up?y-14:y+28}" text-anchor="middle" font-size="${blank?12:15}" fill="${blank?'#9a9a9a':'#fff'}" font-weight="700" font-family="JetBrains Mono">${blank?'(+)':pn[0]}</text>`});if(id==='lux')g+=`<text x="${p.x+p.pw/2}" y="${up?p.y+48:p.y+76}" text-anchor="middle" font-size="11" fill="#bbb">가운데 핀은 글씨 없음 = +</text>`});
   if(s.diagram){
     s.ids.forEach(id=>{const up=wSide(id)==='up';WP[id].pins.forEach((pn,i)=>{const[x,y]=endXY(L,id,i);const col=WC[pn[1]];
