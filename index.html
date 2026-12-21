@@ -626,6 +626,8 @@ table.parts{width:100%;border-collapse:collapse;font-size:15px}
 .big.g{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px}
 @media(max-width:780px){.two{grid-template-columns:minmax(0,1fr)}}
+/* ③ 알고리즘 설계: PC에서만 응원봉 미리보기 고정 */
+@media(min-width:781px){#ps2 .st2{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow-y:auto}}
 .st2{display:flex;flex-direction:column;align-items:center;background:radial-gradient(circle at 50% 35%,#fff3fa,#efe6ff 75%)}
 .st2 svg{width:min(280px,85%);height:auto}
 .tests{width:100%;max-width:340px;margin-top:6px}
