@@ -977,9 +977,13 @@ function wDraw0(el){
   if(s.diagram){
     const tgt=(t,up)=>{let side,idx;if(t==='GND'){side=up?'T':'B';idx=(side==='T'?TOP:BOT).indexOf('GND')}else{side=TOP.includes(t)?'T':'B';idx=(side==='T'?TOP:BOT).indexOf(t)}return[px(idx),(side==='T'?BY.top:BY.bot)+o,side]};
     // 점퍼선 (부품 핀 → 나노 핀)
-    s.ids.forEach(id=>{const up=wSide(id)==='up';WP[id].pins.forEach((pn,i)=>{const t=pn[2];if(!t)return;const[x1,y1]=endXY(L,id,i),[x2,y2,sd]=tgt(t,up),col=WC[pn[1]];
+    const usedH={};
+    s.ids.forEach(id=>{const up=wSide(id)==='up';WP[id].pins.forEach((pn,i)=>{const t=pn[2];if(!t)return;const[x1,y1]=endXY(L,id,i),[px2,py2,sd]=tgt(t,up),col=WC[pn[1]];
+      // 나노 핀과 같은 줄의 브레드보드 구멍에 꽂기 (바깥 구멍부터)
+      const idx=(sd==='T'?TOP:BOT).indexOf(t==='GND'?'GND':t),key=sd+idx,k=usedH[key]?0:1;usedH[key]=1;
+      let[x2,y2]=holeXY(`${sd}.${idx}.${k}`);y2+=o;
       const d=`M${x1} ${y1} C${x1} ${up?y1+70:y1-70},${x2} ${up?y2-80:y2+80},${x2} ${y2}`;
-      g+=`<path d="${d}" stroke="#2a1f45" stroke-width="7" fill="none" opacity=".3"/><path d="${d}" stroke="${col}" stroke-width="5" fill="none"/><circle cx="${x2}" cy="${y2}" r="6" fill="${col}" stroke="#2a1f45" stroke-width="1.5"/><circle cx="${x2}" cy="${y2}" r="13" fill="none" stroke="${col}" stroke-width="4"/>`})});
+      g+=`<circle cx="${px2}" cy="${py2}" r="13" fill="none" stroke="${col}" stroke-width="4"/><path d="${d}" stroke="#2a1f45" stroke-width="7" fill="none" opacity=".3"/><path d="${d}" stroke="${col}" stroke-width="5" fill="none"/><circle cx="${x2}" cy="${y2}" r="6" fill="${col}" stroke="#2a1f45" stroke-width="1.5"/>`})});
     s.ids.forEach(id=>{const up=wSide(id)==='up';WP[id].pins.forEach((pn,i)=>{const[x,y]=endXY(L,id,i);const col=WC[pn[1]];
       g+=`<circle cx="${x}" cy="${y}" r="12" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${up?x+16:x+16}" y="${up?y+30:y-20}" text-anchor="start" font-size="${pn[2]?14:11}" font-weight="700" fill="${pn[2]?'#2a1f45':'#9a9a9a'}" font-family="JetBrains Mono" stroke="#fff" stroke-width="4" paint-order="stroke">${pn[2]?'→'+pn[2]:'안 씀'}</text>`})});
     box.innerHTML=`<div class="wsv"><svg viewBox="0 ${L.vy} 760 ${L.h-L.vy}" role="img" aria-label="회로도">${g}</svg></div>`;return}
