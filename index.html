@@ -1217,12 +1217,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SIT=['운동 경기','공부 / 시험 전','발표 전','아침','기타'];
 const LWAY=['빛 색상','빛의 패턴','빛 빠르기','소리 반응','움직임 반응'];
 const W5=[['Who','누가 사용하나요?','예: 우리 반 친구들'],['When','언제 사용하나요?','예: 체육대회 계주할 때'],['Where','어디서 사용하나요?','예: 운동장 응원석'],['What','무엇을 만드나요?','예: 소리에 반응하는 응원봉'],['Why','왜 만드나요?','예: 응원 열기를 눈으로 보여 주려고'],['How','어떻게 동작하나요?','예: 함성이 크면 빛이 많이 켜져요']];
-const PARTS=[{id:'nano',n:'아두이노 나노 / 브레드보드',u:'메인 제어',pin:'-',must:1},
- {id:'neo',n:'네오픽셀 원형패널',u:'빛 출력 (LED 8개 각각 다른 색)',pin:'D6',out:1},
- {id:'rgb',n:'3색 RGB LED',u:'빛 출력 (LED 1개)',pin:'D9 · D10 · D11',out:1},
+const PARTS=[{id:'nano',n:'아두이노 나노 / 브레드보드',u:'부품 연결 및 제어',pin:'-',must:1},
+ {id:'neo',n:'네오픽셀 원형패널',u:'LED 8개로 다양한 빛 표현',pin:'D6',out:1},
+ {id:'rgb',n:'3색 RGB LED',u:'빨강, 초록, 파랑을 섞어 빛 표현',pin:'D9 · D10 · D11',out:1},
  {id:'lux',n:'조도 센서',u:'주변 밝기 감지',pin:'A5'},
- {id:'snd',n:'사운드 센서',u:'소리 크기 감지',pin:'A0'},
- {id:'tilt',n:'기울기(틸트) 센서',u:'기울었는지 감지 (0 또는 1)',pin:'D3'}];
+ {id:'snd',n:'사운드 센서',u:'주변 소리 크기 감지',pin:'A0'},
+ {id:'tilt',n:'기울기(틸트) 센서',u:'기울어진 상태 감지',pin:'D3'}];
 const SV={lux:{p:'lux',n:'밝기 (조도)',pin:'A5',blk:'아날로그 핀 5 읽기',max:1023,def:500,h:'클수록 어두움'},
  snd:{p:'snd',n:'소리 (사운드)',pin:'A0',blk:'아날로그 핀 0 읽기',max:1023,def:600,h:'클수록 시끄러움'},
  tilt:{p:'tilt',n:'기울기 (틸트)',pin:'D3',blk:'디지털 핀 3 읽기',max:1,def:1,h:'0 또는 1'}};
@@ -1368,7 +1368,7 @@ $('sitx').addEventListener('input',e=>{Q.sitx=e.target.value;saveQ()});
 $('cname').addEventListener('input',e=>{Q.cname=e.target.value;saveQ();steps()});
 /* ② */
 function r1(){
-  $('ptb').innerHTML=PARTS.map(p=>{const on=has(p.id);return`<tr class="${on?'on':''}"><td><input type="checkbox" data-id="${p.id}"${on?' checked':''}${p.must?' disabled':''} aria-label="${p.n} 사용"></td><td>${p.n}${p.must?' <small style="color:var(--acc)">(필수)</small>':''}</td><td>${on?p.u:''}</td><td class="pin">${on?p.pin:''}</td></tr>`}).join('');
+  $('ptb').innerHTML=PARTS.map(p=>{const on=has(p.id);return`<tr class="${on?'on':''}"><td><input type="checkbox" data-id="${p.id}"${on?' checked':''}${p.must?' disabled':''} aria-label="${p.n} 사용"></td><td>${p.n}${p.must?' <small style="color:var(--acc)">(필수)</small>':''}</td><td>${p.u}</td><td class="pin">${on?p.pin:''}</td></tr>`}).join('');
   const w=[];if(!outOK())w.push('빛을 낼 부품(네오픽셀 원형패널 또는 3색 LED)을 하나 이상 골라 주세요.');if(!sensOpts().length)w.push('센서를 하나 이상 골라 주세요.');
   $('pwarn').hidden=!w.length;$('pwarn').textContent=w.join(' ');
   const wids=Q.parts.filter(x=>x!=='nano');$('wPdet').hidden=!wids.length;$('wPtab').innerHTML=wids.length?ctabHTML(wids):'';putLeg('wPtab',wids);wMount('wP',wids,null);
