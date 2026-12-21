@@ -736,7 +736,7 @@ table.parts{width:100%;border-collapse:collapse;font-size:15px}
 <p class="goal" style="margin:0">선은 직접 연결해요. 부품 핀 아래에 적힌 나노 핀(→ D6)과 색 동그라미로 표시된 핀을 찾아 꽂으세요.</p>
 <div class="wrow"><div><div class="scroll"><table class="ct2" id="ctab"></table></div><p class="bnote">나노 핀과 같은 줄의<br>부품 핀을 연결해요.<br>빈칸은 연결하지 않아요.</p></div><div id="wD"></div></div>
 <h3>2. 엠블럭에서 블록 만들기</h3>
-<div id="pblk"></div>
+<button class="big g" id="pexBtn5" type="button" aria-expanded="false" aria-controls="pex5" style="margin:2px 0 10px">💡 코드 설명 보기</button><div id="pex5" class="pex" hidden style="margin:0 0 10px"></div><div id="pblk"></div>
 <h3>3. 체크리스트</h3>
 <div class="blist" id="blist"></div>
 <p id="bdone" aria-live="polite"></p>
@@ -1475,8 +1475,9 @@ function flowHTML(){
 }
 function pcode(){$('pcode').innerHTML=blocksHTML();$('pflow').innerHTML=flowHTML();$('pex').innerHTML=explainHTML()}
 /* 코드 설명 (지금 설계에 맞춰 만들어요) */
-let pexOpen=false;
-$('pexBtn').addEventListener('click',()=>{pexOpen=!pexOpen;$('pex').hidden=!pexOpen;$('pexBtn').setAttribute('aria-expanded',pexOpen);$('pexBtn').textContent=pexOpen?'💡 코드 설명 접기':'💡 코드 설명 보기';if(pexOpen)$('pex').innerHTML=explainHTML()});
+function pexToggle(btn,box){const b=$(btn),x=$(box),open=x.hidden;x.hidden=!open;b.setAttribute('aria-expanded',open);b.textContent=open?'💡 코드 설명 접기':'💡 코드 설명 보기';if(open)x.innerHTML=explainHTML()}
+$('pexBtn').addEventListener('click',()=>pexToggle('pexBtn','pex'));
+$('pexBtn5').addEventListener('click',()=>pexToggle('pexBtn5','pex5'));
 function explainHTML(){
   if(!Q.rules.length||!outOK())return'<p>부품과 규칙을 먼저 고르면 설명이 나와요.</p>';
   const neo=useNeo(),act=effRules().filter(o=>!o.skip),fin=act.length>1&&act[act.length-1].last,w=WAIT[Q.spd];
@@ -1501,30 +1502,47 @@ function explainHTML(){
   const sens=[...new Set(act.map(o=>o.r.s))].map(sNm).join('·');
   let core=`아두이노가 ${sens} 센서 값을 ${Q.rep==='ten'?'잠깐 동안(50번) ':'쉬지 않고 '}읽어서, `;
   core+=act.map((o,i)=>(fin&&i===act.length-1)?`그 밖의 경우에는 ${lightTx(o.r)}`:`${many?condTx(o.r):when(o.r)} ${lightTx(o.r)}`).join(' / ');
-  if(!fin)core+=`. 조건에 맞지 않으면 ${elsTx()}`;
+  if(!fin)core+=`. ${many?'모든 규칙의 조건에 맞지 않으면':'조건에 맞지 않으면'} ${elsTx()}`;
   core+='.';
-  if(act.length>1)core+=' 위에 있는 규칙부터 먼저 확인해요.';
+  if(many)core+=' 규칙은 위에서부터 차례로 확인해요. 먼저 조건에 맞는 규칙 하나의 동작만 실행하고, 그 아래 규칙은 건너뛰어요.';
   if(Q.rep==='ten')core+=' 반복이 끝나면 모든 빛을 꺼요.';
   // 2. 입력·처리·출력
   const iop=act.map((o,i)=>{const r=o.r,v=SV[r.s],last=fin&&i===act.length-1;
-    return`<li>${act.length>1?`<b>규칙 ${i+1}</b> · `:''}<b>입력</b> ${sNm(r.s)} 센서(${v.pin} 핀) 값을 읽어요. ${v.max===1?'값은 0 또는 1이에요.':`값은 0~1023이고, ${HV[r.s]}.`}<br><b>처리</b> ${last?`규칙 1의 조건이 아니면(${sNm(r.s)} 값이 ${r.th}이면) 이 규칙을 실행해요.`:`${condTx(r)} 참이라고 판단해요.`}<br><b>출력</b> ${lightTx(r)}.</li>`}).join('');
-  const iopEls=fin?'':`<li><b>아니면</b> 조건이 거짓이면 ${elsTx()}.</li>`;
-  // 3. 주요 코딩 개념 (실제 블록에 쓰인 것만)
-  const C=[],pats=act.map(o=>o.r.pat),cols=act.map(o=>o.r.col);
-  C.push(Q.rep==='ten'?['반복문','[50번 반복하기] 안의 블록을 50번 되풀이해요. 0.2초씩 기다리니까 약 10초 동안 작동해요.']:['반복문','[계속 반복하기] 안의 블록을 전원이 꺼질 때까지 계속 되풀이해요. 그래서 센서 값이 바뀌면 빛도 바로 바뀌어요.']);
-  C.push(['조건문',`[만약 ~ 이(가) 참이면 / 아니면]으로 조건이 맞을 때와 아닐 때 할 일을 나눠요.${act.length>1?' 규칙이 2개라 조건문 안에 조건문이 하나 더 들어 있어요.':''}`]);
-  if(act.some(o=>SV[o.r.s].max>1))C.push(['아날로그 읽기 · 비교','[아날로그(A) 핀 읽기]는 0~1023 사이의 숫자를 가져와요. [ > ] [ < ] 블록으로 기준값과 크기를 비교해요.']);
-  if(act.some(o=>SV[o.r.s].max===1))C.push(['디지털 읽기','[디지털 핀 읽기]는 0 또는 1만 가져와요. 1이면 참, 0이면 거짓으로 판단해요.']);
-  if(neo)C.push(['네오픽셀 LED',`LED 8개에 0번~7번 번호가 있어요. 빨강·초록·파랑 숫자(0~255)를 섞어 색을 만들어요.${cols.includes('rbw')?' 무지개는 LED마다 다른 색 숫자를 하나씩 넣었어요.':''}`]);
+    return`<li>${act.length>1?`<b>규칙 ${i+1}</b> · `:''}<b>입력</b> ${sNm(r.s)} 센서(${v.pin} 핀) 값을 읽어요. ${v.max===1?'값은 0 또는 1이에요.':`값은 0~1023이고, ${HV[r.s]}.`}<br><b>처리</b> ${last?`위 규칙의 조건에 맞지 않을 때(${sNm(r.s)} 값이 ${r.th}일 때) 이 규칙을 실행해요.`:`${condTx(r)} 참이라고 판단해요.${many&&i>0?` (위 규칙이 거짓일 때만 확인해요.)`:''}`}<br><b>출력</b> ${lightTx(r)}.</li>`}).join('');
+  const iopEls=fin?'':`<li><b>아니면</b> ${many?'모든 규칙의 조건에 맞지 않을 때':'조건이 거짓일 때'} 실행돼요. ${elsTx()}.</li>`;
+  // 3. 주요 코딩 개념 (blocksHTML이 실제로 만드는 블록 기준)
+  const C=[],pats=act.map(o=>o.r.pat),cols=act.map(o=>o.r.col),nested=act.length>1&&!fin;
+  C.push(Q.rep==='ten'?['반복문','[50번 반복하기] 안의 블록을 50번 되풀이해요. 센서값을 반복해서 확인하고 조건에 따라 빛을 바꿔요. 반복이 끝나면 [모든 LED 끄기]로 마무리해요.']:['반복문','[계속 반복하기] 안의 블록을 전원이 꺼질 때까지 되풀이해요. 센서값을 반복해서 확인하고 조건에 따라 빛을 바꿔요.']);
+  C.push(['조건문',nested?'[만약 ~ 이(가) 참이면 / 아니면] 안에 [만약]이 하나 더 들어 있어요. 위 규칙이 거짓일 때만 아래 규칙을 확인하고, 모두 거짓이면 마지막 [아니면]을 실행해요.':'[만약 ~ 이(가) 참이면 / 아니면]으로 조건이 참일 때와 거짓일 때 할 일을 나눠요.']);
+  const ops=[...new Set(act.filter(o=>SV[o.r.s].max>1&&!(fin&&o===act[act.length-1])).map(o=>o.r.op==='>'?'[ > ]':'[ < ]'))];
+  if(ops.length)C.push(['아날로그 읽기 · 비교',`[아날로그(A) 핀 읽기]는 0~1023 사이의 숫자를 가져와요. ${ops.join(' ')} 블록으로 기준값과 크기를 비교해요.`]);
+  const dg=act.filter(o=>SV[o.r.s].max===1&&!(fin&&o===act[act.length-1]));
+  if(dg.length)C.push(['디지털 읽기',`[디지털 핀 읽기]는 0 또는 1만 가져와요. 1이면 참이에요.${dg.some(o=>+o.r.th===0)?' [ ~ 이(가) 아니다]는 값이 0일 때 참이 되게 바꿔 줘요.':''}`]);
+  if(neo)C.push(['네오픽셀 LED',`시작할 때 [네오픽셀 8개 6번 핀에 연결]로 한 번 준비해요. LED 8개에는 0번~7번 번호가 있고, 빨강·초록·파랑 숫자(0~255)를 섞어 색을 만들어요.${cols.includes('rbw')?' 무지개는 0번~7번 LED에 색 숫자를 하나씩 따로 넣었어요.':''}`]);
   else C.push(['PWM 출력','[PWM 핀 출력] 블록으로 9·10·11번 핀에 0~255 숫자를 보내요. 숫자가 클수록 그 색이 밝아져요.']);
   if(!neo&&cols.includes('rbw'))C.push(['임의의 수(난수)','[1부터 255 사이의 난수]는 실행할 때마다 다른 숫자를 골라요. 그래서 켜질 때마다 색이 바뀌어요.']);
-  if(pats.some(p=>p==='spin'||p==='eq'))C.push(['변수','[i]는 숫자를 담아 두는 상자예요. 0부터 시작해서 1씩 커지며 몇 번 LED를 켤지 알려 줘요.']);
-  if(pats.some(p=>p==='spin'||p==='eq'))C.push(['정해진 횟수 반복','[8번 반복하기]로 LED 8개를 하나씩 차례대로 처리해요.']);
-  if(act.some(o=>o.r.pat==='eq'&&SV[o.r.s].max>1))C.push(['지도(map) 블록',`0~1023 센서 값을 0~8 숫자로 바꿔 [갯수] 변수에 담아요. 그 숫자만큼 LED를 켜요.`]);
-  if(pats.some(p=>p==='blink'||p==='spin')||Q.rep!=='loop')C.push(['기다리기',`[${pats.some(p=>p==='blink'||p==='spin')?w:0.2}초 기다리기]로 잠깐 멈춰요. 멈추지 않으면 너무 빨라서 눈으로 볼 수 없어요.`]);
+  const hasSpin=neo&&pats.includes('spin'),hasEq=neo&&pats.includes('eq');
+  if(hasSpin||hasEq)C.push(['변수',`[i]는 숫자를 담는 상자예요. 0에서 시작해 1씩 커지며 몇 번 LED를 켤지 알려 줘요.${hasEq?' [갯수]에는 켤 LED 수를 담아요.':''}`]);
+  if(hasSpin||hasEq)C.push(['정해진 횟수 반복',`[8번 반복하기]로 0번~7번 LED를 하나씩 차례대로 처리해요.${hasEq?' 안에서 [i < 갯수]를 비교해 켤 LED만 켜요.':''}`]);
+  if(act.some(o=>neo&&o.r.pat==='eq'&&SV[o.r.s].max>1))C.push(['지도(map) 블록','0~1023 센서 값을 0~8 숫자로 바꿔 [갯수]에 담아요.']);
+  const waits=[];if(pats.some(p=>p==='blink'||p==='spin'))waits.push(w);if(Q.rep!=='loop')waits.push(0.2);
+  if(waits.length)C.push(['기다리기',`${waits.map(x=>`[${x}초 기다리기]`).join(', ')}로 잠깐 멈춰요. ${pats.some(p=>p==='blink'||p==='spin')?'멈추지 않으면 너무 빨라서 눈으로 볼 수 없어요.':'센서값을 0.2초마다 한 번씩 확인하게 돼요.'}`]);
   // 4. 바꿔 보기
   const T=[],r0=act[0].r,v0=SV[r0.s];
-  if(v0.max===1)T.push(`규칙의 값을 ${r0.th}에서 ${ro(+r0.th?0:1)} 바꾸면 언제 빛이 켜질까요?`);
+  const shortL=r=>{const c=COLS.find(x=>x.id===r.col),p=PATS.find(x=>x.id===r.pat);return`${c.n} ${p.n}`};
+  const outAt=(rules,vals)=>{const sv=Q.rules;Q.rules=rules;const ea=effRules().filter(o=>!o.skip);Q.rules=sv;
+    for(const o of ea){const r=o.r,v=SV[r.s],x=vals[r.s]??0;if(o.last&&ea.length>1&&o===ea[ea.length-1])return shortL(r);if(v.max===1?x===+r.th:(r.op==='>'?x>r.th:x<r.th))return shortL(r)}
+    return ELS.find(x=>x.id===Q.els).n};
+  let multiQ=null;
+  if(many){for(let k=0;k<Q.rules.length&&!multiQ;k++){const r=Q.rules[k],v=SV[r.s];if(v.max===1||!act.some(o=>o.r===r))continue;
+      for(const d of[200,-200,100,-100]){const nt=clamp(r.th+(r.op==='>'?-d:d),0,1023);if(nt===r.th)continue;
+        const x=Math.round((r.th+nt)/2),vals=Object.assign({},Q.tv,{[r.s]:x});
+        const nr=Q.rules.map((q,m)=>m===k?Object.assign({},q,{th:nt}):q);
+        const a=outAt(Q.rules,vals),b2=outAt(nr,vals);
+        if(a!==b2){multiQ=`규칙 ${k+1}의 기준값을 ${r.th}에서 ${ro(nt)} 바꾸면, ${sNm(r.s)} 값이 ${x}일 때 빛은 '${a}'${jb(a)?'과':'와'} '${b2}' 중 무엇이 될까요?`;break}}}
+    if(!multiQ&&fin){const a=act[0].r,b=act[1].r;multiQ=`규칙 1의 빛(${shortL(a)})과 규칙 2의 빛(${shortL(b)})을 서로 바꾸면, ${sNm(a.s)} 값이 ${a.th}일 때 어떤 빛이 날까요?`}}
+  if(multiQ)T.push(multiQ);
+  else if(v0.max===1)T.push(`규칙의 값을 ${r0.th}에서 ${ro(+r0.th?0:1)} 바꾸면 언제 빛이 켜질까요?`);
   else{const nt=r0.op==='>'?Math.max(0,r0.th-200):Math.min(1023,r0.th+200);T.push(`기준값을 ${r0.th}에서 ${ro(nt)} 바꾸면 빛이 더 자주 켜질까요, 덜 켜질까요?`)}
   const anyWait=pats.some(p=>p==='blink'||p==='spin');
   if(anyWait)T.push(`[${w}초 기다리기]를 ${+(w*2).toFixed(2)}초로 바꾸면 ${pats.includes('spin')?'LED가 도는 빠르기':'깜빡이는 빠르기'}는 어떻게 달라질까요?`);
@@ -1545,7 +1563,7 @@ function build(){
   const ids=Q.parts.filter(x=>x!=='nano');
   WS.wD=null;wMount('wD',ids,null);WS.wD.diagram=true;wDraw('wD');
   $('ctab').innerHTML=ctabHTML(ids);putLeg('ctab',ids);
-  $('pblk').innerHTML=blocksHTML();
+  $('pblk').innerHTML=blocksHTML();$('pex5').innerHTML=explainHTML();
   if(!Array.isArray(Q.bchk))Q.bchk=[];
   if(!Array.isArray(Q.bchc)){Q.bchc=[false,!!Q.bchk[5]];Q.bchk=Q.bchk.slice(0,5);saveQ()} // 예전 6번째(9V 배터리) → 도전 활동
   const L=BL,hd=t=>`<p style="margin:6px 0 0;font-weight:700;color:#7b4dff">${t}</p>`;
