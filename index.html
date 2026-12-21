@@ -1041,6 +1041,7 @@ const bcmd=(cat,html)=>`<div class="bk" style="background:${BC[cat]}">${html}</d
 const bC=(cat,head,body,elseBody)=>`<div class="bc" style="--c:${BC[cat]}"><div class="bk bh">${head}</div><div class="bin2">${body||'<div class="bgap"></div>'}</div>${elseBody!=null?`<div class="bk bh">아니면</div><div class="bin2">${elseBody||'<div class="bgap"></div>'}</div>`:''}<div class="bk bf"></div></div>`;
 const RBW=()=>[...Array(8)].map((_,i)=>hsl(i*45,100,50));
 const RBWN=[[255,0,0],[255,120,0],[255,220,0],[0,200,0],[0,200,200],[0,80,255],[90,0,255],[200,0,200]];
+const rbSpin=()=>useNeo()&&Q.rules.some(r=>r.col==='rbw'&&r.pat==='spin');
 const WAIT={s:0.3,m:0.15,f:0.08};
 function pinNo(p){return p.replace(/^[AD]/,'')}
 function readBlk(s){const v=SV[s];return v.max===1?bhex('pin',`디지털 핀 ${bi(pinNo(v.pin))} 번 읽기`):bpill('pin',`아날로그(A) 핀 ${bi(pinNo(v.pin))} 번 읽기`)}
@@ -1060,6 +1061,9 @@ function outBlk(r){
   const iv=bpill('vr','i');
   const colI=rb?[rnd(),rnd(),rnd()]:c.c;
   if(r.pat==='on'||r.pat==='blink'){let o=rb?RBWN.map((cc,i)=>oneLED(bi(i),cc)).join(''):allLED(c.c);if(r.pat==='blink')o+=wait(w)+allLED([0,0,0])+wait(w);return o}
+  if(r.pat==='spin'&&rb){// 무지개 8색을 (i+k)를 8로 나눈 나머지 번 LED에 켜고, i를 한 칸씩 돌려요 (LED 번호 0~7 유지)
+    const modB=x=>bpill('op',`${x} 나누기 ${bi(8)} 의 나머지`),addB=k=>bpill('op',`${iv} + ${bi(k)}`);
+    return RBWN.map((cc,k)=>oneLED(k?modB(addB(k)):iv,cc)).join('')+wait(w)+setV('i',modB(addB(1)))}
   if(r.pat==='spin')return setV('i',bi(0))+bC('ctl',`${bi(8)} 번 반복하기`,allLED([0,0,0])+oneLED(iv,colI)+wait(w)+chgV('i',1));
   const v=SV[r.s];
   const cnt=v.max===1?bi(8):bpill('pin',`지도 ${readBlk(r.s)} 에서 ${bi(0)} , ${bi(1023)} 을 ${bi(0)} , ${bi(8)}`);
@@ -1074,12 +1078,13 @@ function blocksHTML(){
     chain=bC('ctl',`만약 ${condBlk(r)} 이(가) 참이면`,outBlk(r),chain)}
   let loopBody=chain+(Q.rep==='wait'||Q.rep==='ten'?wait(0.2):'');
   let h=`<div class="bhat" style="background:${BC.ev}">when Arduino starts up</div>`;
-  if(useNeo())h+=bcmd('neo',`네오픽셀 ${bi(8)} 개 ${bi(6)} 번 핀에 연결`)+allLED([0,0,0]);
+  if(useNeo())h+=bcmd('neo',`네오픽셀 ${bi(8)} 개 ${bi(6)} 번 핀에 연결`)+allLED([0,0,0])+(rbSpin()?setV('i',bi(0)):'');
   h+=Q.rep==='ten'?bC('ctl',`${bi(50)} 번 반복하기`,loopBody)+(useNeo()?allLED([0,0,0]):pwm([0,0,0])):bC('ctl','계속 반복하기',loopBody);
   const rbN=Q.rules.some(r=>r.col==='rbw');
   const note=[];
   if(ER.some(o=>o.skip))note.push('⚠ 앞 규칙과 조건이 겹치는 규칙은 실행될 수 없어서 블록에서 뺐어요. 조건(기준값)을 바꾸거나, 기준값이 더 큰 규칙을 위에 두세요.');
-  if(rbN&&useNeo()&&Q.rules.some(r=>r.col==='rbw'&&(r.pat==='spin'||r.pat==='eq')))note.push('무지개: 초록색 연산 블록의 [난수]를 빨강·초록·파랑 칸에 넣으면 켜질 때마다 색이 바뀌어요.');
+  if(rbN&&useNeo()&&Q.rules.some(r=>r.col==='rbw'&&r.pat==='eq'))note.push('무지개: 초록색 연산 블록의 [난수]를 빨강·초록·파랑 칸에 넣으면 켜질 때마다 색이 바뀌어요.');
+  if(rbSpin())note.push('무지개 빙글빙글: 8가지 무지개색을 (i + 0~7)을 8로 나눈 나머지 번 LED에 켜고, i를 1씩 늘려 한 칸씩 돌려요. 초록색 연산 블록의 [나머지]를 쓰면 LED 번호가 0~7을 벗어나지 않아요. 변수 i는 [변수] 묶음에서 만들어요.');
   if(rbN&&!useNeo())note.push('3색 LED는 한 번에 한 가지 색만 낼 수 있어서, 무지개 대신 난수(랜덤 색)로 만들었어요.');
   return`<div class="blocks">${h}</div>${note.map(n=>`<p class="bnote">${n}</p>`).join('')}<p class="bnote">블록 이름은 엠블럭 버전에 따라 조금 다를 수 있어요. 같은 색 블록 묶음에서 찾아보세요.</p>`;
 }
@@ -1430,6 +1435,7 @@ function leds(){
   if(!r){const c=Q.els==='off'?[0,0,0]:Q.els==='dim'?[70,70,70]:[0,0,255];return Array(8).fill(c)}
   return[...Array(8)].map((_,i)=>{
     if(r.pat==='blink')return frame%4<2?colAt(r,i):[0,0,0];
+    if(r.pat==='spin'&&r.col==='rbw'&&useNeo())return RBWN[(i-frame%8+8)%8];
     if(r.pat==='spin'){const d=(i-frame%8+8)%8;return d===0?colAt(r,i):d===7?colAt(r,i).map(x=>x>>1):d===6?colAt(r,i).map(x=>x>>3):[0,0,0]}
     if(r.pat==='eq'){const s=SV[r.s];const n=s.max===1?8:Math.ceil((Q.tv[r.s]||0)/1023*8);return i<n?colAt(r,i):[0,0,0]}
     return colAt(r,i)});
@@ -1437,9 +1443,9 @@ function leds(){
 function drawMine(){if(!$('ps2')||$('ps2').hidden)return;const L=outOK()?leds():Array(8).fill([0,0,0]);$('mystick').innerHTML=useNeo()||!outOK()?ringSVG(L):rgbSVG(L[0])}
 function condTxt(r){const v=SV[r.s];return v.max===1?`${v.blk} = ${r.th==1?'참':'거짓'}`:`${v.blk} ${r.op} ${r.th}`}
 function outTxt(r){const c=COLS.find(x=>x.id===r.col).n,p=PATS.find(x=>x.id===r.pat);
-  if(!useNeo())return`핀 9·10·11로 ${c} ${p.n}`;return p.id==='eq'?`센서값 크기만큼 LED를 ${c}(으)로 켜기`:`모든 LED ${c} ${p.n}`}
+  if(!useNeo())return`핀 9·10·11로 ${c} ${p.n}`;if(r.col==='rbw'&&r.pat==='spin')return'무지개 8색을 (i+0~7)÷8의 나머지 번 LED에 켜고, i를 (i+1)÷8의 나머지로 바꾸기';return p.id==='eq'?`센서값 크기만큼 LED를 ${c}(으)로 켜기`:`모든 LED ${c} ${p.n}`}
 function codeLines(){
-  const L=[];L.push(['k','시작하기']);if(useNeo())L.push(['','네오픽셀 8개를 D6에 연결']);
+  const L=[];L.push(['k','시작하기']);if(useNeo())L.push(['','네오픽셀 8개를 D6에 연결']);if(rbSpin())L.push(['','i를 0으로 정하기']);
   L.push(['k',Q.rep==='ten'?'10초 동안 반복하기':'계속 반복하기']);
   const act=effRules().filter(o=>!o.skip);act.forEach((o,i)=>{const r=o.r;if(o.last&&i>0){L.push(['k','  아니면']);L.push(['','    '+outTxt(r)]);return}L.push(['k',(i?'  아니면 만약 ':'  만약 ')+condTxt(r)+' 이라면']);L.push(['','    '+outTxt(r)])});
   if(!act.some(o=>o.last)){const e=ELS.find(x=>x.id===Q.els).n;L.push(['k','  아니면']);L.push(['','    '+(useNeo()?'모든 LED ':'핀 9·10·11 ')+e]);}
@@ -1450,7 +1456,7 @@ function flowHTML(){
   if(!Q.rules.length||!outOK())return'<p class="warn">부품과 규칙을 먼저 골라 주세요.</p>';
   const A='<div class="ar"></div>',neo=useNeo();
   const colTxt=c=>{const o=COLS.find(x=>x.id===c);return o.c?`${o.n}(${o.c.join(',')})`:'무지개'};
-  const outT=r=>{const p=PATS.find(x=>x.id===r.pat).n;return neo?(r.pat==='eq'?`${VN[SV[r.s].p]} 크기만큼 LED ${colTxt(r.col)} 켜기`:`모든 LED ${colTxt(r.col)} ${p}`):`핀 9·10·11로 ${colTxt(r.col)} ${p}`};
+  const outT=r=>{const p=PATS.find(x=>x.id===r.pat).n;if(neo&&r.col==='rbw'&&r.pat==='spin')return'무지개 8색 켜기 (LED 번호 = (i+0~7)÷8의 나머지) → 기다리기 → i = (i+1)÷8의 나머지';return neo?(r.pat==='eq'?`${VN[SV[r.s].p]} 크기만큼 LED ${colTxt(r.col)} 켜기`:`모든 LED ${colTxt(r.col)} ${p}`):`핀 9·10·11로 ${colTxt(r.col)} ${p}`};
   const elsT=()=>{const e=Q.els,c=e==='off'?'R:0 G:0 B:0 (끄기)':e==='dim'?'R:70 G:70 B:70 (은은한 흰빛)':'R:0 G:0 B:255 (파랑)';return neo?`모든 LED ${c}`:`핀 9·10·11 ${c}`};
   const used=[...new Set(Q.rules.map(r=>r.s))];
   let inner=used.map(k=>{const v=SV[k];return`<div class="n pr">${VN[v.p]}${v.p==='acc'?'':''} = ${v.max===1?'디지털':'아날로그'} 핀 ${v.pin.replace(/^[AD]/,'')} 읽기</div>`+A}).join('');
@@ -1460,7 +1466,7 @@ function flowHTML(){
   if(!fin)inner+=`<div class="n out" style="background:#6b6290">${elsT()}</div>`;
   if(Q.rep==='wait'||Q.rep==='ten')inner+=A+`<div class="n pr">0.2초 기다리기</div>`;
   let h=`<div class="n st">시작</div>`+A;
-  if(neo)h+=`<div class="n pr">네오픽셀 8개 6번 핀에 연결</div>`+A+`<div class="n pr">모든 LED R:0 G:0 B:0 켜기</div>`+A;
+  if(neo)h+=`<div class="n pr">네오픽셀 8개 6번 핀에 연결</div>`+A+`<div class="n pr">모든 LED R:0 G:0 B:0 켜기</div>`+A+(rbSpin()?`<div class="n pr">i = 0</div>`+A:'');
   h+=`<div class="n lp">${Q.rep==='ten'?'10초 동안 반복하기':'계속 반복하기'}</div>`+A+`<div class="loopbox">${inner}</div>`;
   if(Q.rep==='ten')h+=A+`<div class="n pr">모든 LED 끄기 (끝)</div>`;
   return`<div class="flow2">${h}</div>`;
