@@ -550,6 +550,8 @@ button.mc{cursor:pointer}button.mc:hover{outline:2px solid #7b4dff}
 .madd input{flex:1 1 220px;min-height:48px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
 .picked{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .picked span{background:#f1ebff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px}
+.picked button{background:#f1ebff;border:2px solid transparent;border-radius:999px;padding:4px 12px;font:700 15px NSR,sans-serif;color:var(--ink);cursor:pointer}
+.picked button[aria-pressed=true]{background:#7b4dff;border-color:#7b4dff;color:#fff}
 .blocks{background:#f9f9fb;border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto;font:700 14px/1.2 NSR,sans-serif;color:#fff}
 .bk,.bhat{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px 10px;border-radius:6px;margin:2px 0;width:max-content;min-width:120px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
 .bhat{border-radius:18px 18px 6px 6px;padding:10px 14px}
@@ -669,7 +671,7 @@ table.parts{width:100%;border-collapse:collapse;font-size:15px}
 <div class="box pstep" id="ps0">
 <h2>① 나의 응원 컨셉 정하기</h2>
 <p class="goal">언제, 누구를, 어떤 빛으로 응원하고 싶나요?</p>
-<div class="fld" id="mpickW"><span class="lb">내 만다라트에서 고른 아이디어</span><div class="picked" id="mpick"></div></div>
+<div class="fld" id="mpickW"><span class="lb">내 만다라트에서 고른 아이디어</span><p class="goal" style="margin:2px 0 0">실제 작품에 꼭 넣고 싶은 <b>핵심 아이디어</b>를 1~3개 눌러 고르세요. 다시 누르면 빠져요. <b id="coreN">(0/3)</b></p><div class="picked" id="mpick"></div><p id="coreMsg" aria-live="polite" style="min-height:20px;margin:4px 0 0;font-size:14px;font-weight:700;color:#7b4dff"></p></div>
 <div class="fld"><span class="lb">어떤 상황에서 응원이 필요한가요?</span><div class="chips" id="sit"></div>
 <input type="text" id="sitx" maxlength="30" placeholder="기타: 직접 적어 보세요" style="margin-top:8px" hidden></div>
 <div class="fld"><span class="lb">어떤 방식으로 빛을 표현할까요? <small style="font-weight:400;color:var(--mute)">(선택 · 여러 개 가능)</small></span><div class="chips" id="lway"></div></div>
@@ -1242,7 +1244,7 @@ function todo(){
   const s=Q.st2,n=Q.mc.filter(Boolean).length,it=[];
   const ok=(t,c)=>it.push([c?'ok':'',t]),op=t=>it.push(['opt',t]);
   if(s===0){ok(`가운데 8칸 채우기 (${n}/8)`,n===8);op('다 채우면 [다음 →]')}
-  if(s===1){ok('응원 상황 고르기',!!Q.sit);ok(`5W1H 적기 (${W5.filter(([k])=>Q.w5[k]&&Q.w5[k].trim()).length}/6)`,W5.every(([k])=>Q.w5[k]&&Q.w5[k].trim()));ok('컨셉 이름 쓰기',!!Q.cname)}
+  if(s===1){if(Q.mc.some(Boolean))ok(`핵심 아이디어 고르기 (${coreList().length}/3)`,coreList().length>0);ok('응원 상황 고르기',!!Q.sit);ok(`5W1H 적기 (${W5.filter(([k])=>Q.w5[k]&&Q.w5[k].trim()).length}/6)`,W5.every(([k])=>Q.w5[k]&&Q.w5[k].trim()));ok('컨셉 이름 쓰기',!!Q.cname)}
   if(s===2){ok('센서 고르기',sensOpts().length>0);ok('빛 부품 고르기',outOK());ok('회로 연결 연습 → 연결 성공',!!(WS.wP&&WS.wP.ok))}
   if(s===3){ok('센서 · 기준 · 빛 고르기',Q.rules.length>0);ok('응원봉 슬라이더로 테스트',!!Q.tested);op('아래 블록 그림 확인')}
   if(s===4){ok('기대 효과 2개 쓰기',!!(Q.ef1&&Q.ef2));ok('카드 복사 → 패들렛',!!Q.copied);op('다 쓰면 [다음 →] ⑤ 실제 제작')}
@@ -1338,7 +1340,13 @@ $('mcopy').addEventListener('click',()=>{const p=Q.mc.slice(0,MYI).filter(Boolea
   const r=$('raw');r.value=txt;r.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}
   if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(()=>{});
   $('mmsg').textContent=ok||navigator.clipboard?'복사 완료! 패들렛에 붙여넣기 하세요.':'복사가 안 되면 화면을 보고 적어 주세요.'});
-function mPicked(){const p=Q.mc.filter(Boolean);$('mpickW').hidden=!p.length;$('mpick').innerHTML=p.map(v=>`<span>${esc(v)}</span>`).join('')}
+function coreList(){if(!Array.isArray(Q.core))Q.core=[];Q.core=Q.core.filter((v,i,a)=>Q.mc.includes(v)&&a.indexOf(v)===i).slice(0,3);return Q.core}
+function mPicked(){const p=Q.mc.filter(Boolean),c=coreList();$('mpickW').hidden=!p.length;$('mpick').innerHTML=p.map(v=>`<button type="button" data-core="${esc(v)}" aria-pressed="${c.includes(v)}">${c.includes(v)?'⭐ ':''}${esc(v)}</button>`).join('');$('coreN').textContent=`(${c.length}/3)`}
+$('mpick').addEventListener('click',e=>{const b=e.target.closest('button[data-core]');if(!b)return;const v=b.dataset.core,c=coreList();
+  if(c.includes(v)){Q.core=c.filter(x=>x!==v);$('coreMsg').textContent=''}
+  else if(c.length>=3){$('coreMsg').textContent='핵심 아이디어는 3개까지 고를 수 있어요. 하나를 빼고 골라 주세요.';return}
+  else{Q.core=[...c,v];$('coreMsg').textContent=''}
+  saveQ();mPicked();todo()});
 /* ① */
 function r0(){
   mPicked();
@@ -1479,7 +1487,8 @@ function card(){
   const row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
   $('pcard').innerHTML=`<h3>${esc(Q.cname||'(컨셉 이름)')}</h3><table class="ctab2"><tbody>
   ${row('응원 상황',esc(sitTxt()))}
-  ${Q.mc.some(Boolean)?row('핵심 아이디어',esc(Q.mc.filter(Boolean).join(', '))):''}
+  ${Q.mc.some(Boolean)?row('발상 아이디어',esc(Q.mc.filter(Boolean).join(', '))):''}
+  ${Q.mc.some(Boolean)?row('핵심 아이디어',coreList().length?'<b>⭐ '+coreList().map(esc).join(', ')+'</b>':'-'):''}
   ${row('빛 표현',esc(Q.lway.join(', ')||'-'))}
   ${w5?row('5W1H',w5):''}
   ${row('부품 · 핀',parts)}
@@ -1489,7 +1498,7 @@ function card(){
 }
 $('ef1').addEventListener('input',e=>{Q.ef1=e.target.value;saveQ();card();steps()});
 $('ef2').addEventListener('input',e=>{Q.ef2=e.target.value;saveQ();card();steps()});
-function cardTxt(){const w=W5.filter(([k])=>Q.w5[k]).map(([k])=>`${k}: ${Q.w5[k]}`).join('\n');return `[치얼업 메이트] ${Q.cname||''}\n응원 상황: ${sitTxt()}\n핵심 아이디어: ${Q.mc.filter(Boolean).join(', ')}\n빛 표현: ${Q.lway.join(', ')}\n${w?w+'\n':''}부품·핀: ${partsTxt()}\n알고리즘:\n${codeLines().map(x=>x[1]).join('\n')}\n동작: ${Q.ef1}\n도움: ${Q.ef2}`}
+function cardTxt(){const w=W5.filter(([k])=>Q.w5[k]).map(([k])=>`${k}: ${Q.w5[k]}`).join('\n');return `[치얼업 메이트] ${Q.cname||''}\n응원 상황: ${sitTxt()}\n발상 아이디어: ${Q.mc.filter(Boolean).join(', ')}\n핵심 아이디어: ${coreList().join(', ')||'-'}\n빛 표현: ${Q.lway.join(', ')}\n${w?w+'\n':''}부품·핀: ${partsTxt()}\n알고리즘:\n${codeLines().map(x=>x[1]).join('\n')}\n동작: ${Q.ef1}\n도움: ${Q.ef2}`}
 if(window.SUBMIT_URL)$('psub').hidden=false;
 $('psub').addEventListener('click',async()=>{const txt=cardTxt();await document.fonts.ready;const c=document.createElement('canvas'),x=c.getContext('2d'),W=900,pad=36;x.font='22px NSR,sans-serif';
   const lines=[];txt.split('\n').forEach(par=>{let l='';for(const ch of par){if(x.measureText(l+ch).width>W-pad*2&&l){lines.push(l);l=ch}else l+=ch}lines.push(l)});
@@ -1498,7 +1507,7 @@ $('psub').addEventListener('click',async()=>{const txt=cardTxt();await document.
   window.__sub={act:'프로젝트 기획 카드',text:txt};window.showCanvas(c)});
 $('pcopy').addEventListener('click',()=>{Q.copied=1;saveQ();todo();
   const w=W5.filter(([k])=>Q.w5[k]).map(([k])=>`${k}: ${Q.w5[k]}`).join('\n');
-  const txt=`[치얼업 메이트] ${Q.cname||''}\n응원 상황: ${sitTxt()}\n핵심 아이디어: ${Q.mc.filter(Boolean).join(', ')}\n빛 표현: ${Q.lway.join(', ')}\n${w?w+'\n':''}부품·핀: ${partsTxt()}\n알고리즘:\n${codeLines().map(x=>x[1]).join('\n')}\n동작: ${Q.ef1}\n도움: ${Q.ef2}`;
+  const txt=`[치얼업 메이트] ${Q.cname||''}\n응원 상황: ${sitTxt()}\n발상 아이디어: ${Q.mc.filter(Boolean).join(', ')}\n핵심 아이디어: ${coreList().join(', ')||'-'}\n빛 표현: ${Q.lway.join(', ')}\n${w?w+'\n':''}부품·핀: ${partsTxt()}\n알고리즘:\n${codeLines().map(x=>x[1]).join('\n')}\n동작: ${Q.ef1}\n도움: ${Q.ef2}`;
   const r=$('raw');r.value=txt;r.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}
   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>{$('pmsg').textContent='복사 완료! 패들렛에 붙여넣기 하세요.'}).catch(()=>{});
   $('pmsg').textContent=ok?'복사 완료! 패들렛에 붙여넣기 하세요.':'복사가 안 되면 카드를 보고 직접 적어 주세요.'});
