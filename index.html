@@ -518,7 +518,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 
 <style>
 #proj{max-width:1100px;margin:auto;padding:16px}
-#steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
+#steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:14px}
 #steps button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--mute);padding:6px;font-size:15px;line-height:1.25}
 #steps button b{display:block;font:400 20px/1 NSRT,sans-serif;color:inherit}
 #steps button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -717,8 +717,12 @@ table.parts{width:100%;border-collapse:collapse;font-size:15px}
 </div>
 <div class="card2" id="pcard"></div>
 </div>
-<section class="build">
-<h2 style="margin-top:22px" id="mk5">⑤ 실제로 만들어 보기</h2>
+
+</div>
+
+<div class="box pstep" id="ps4" hidden>
+<section class="build" style="margin-top:0">
+<h2 id="mk5">⑤ 실제로 만들어 보기</h2>
 <p class="goal">앱에서 시뮬레이션으로 확인했으면, 이제 진짜 아두이노로 만들어요!</p>
 <h3>1. 회로도 보고 연결하기</h3>
 <p class="goal" style="margin:0">선은 직접 연결해요. 부품 핀 아래에 적힌 나노 핀(→ D6)과 색 동그라미로 표시된 핀을 찾아 꽂으세요.</p>
@@ -878,7 +882,7 @@ $('top').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('ahome').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b)ardGo(b.dataset.go)});
 $('aback2').addEventListener('click',ardHome);
 
-$('phome').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;const k=+b.dataset.ps;$('phome').hidden=true;$('proj').hidden=false;go(Math.min(k,4));if(k===5)setTimeout(()=>$('mk5').scrollIntoView({behavior:'smooth'}),50);else window.scrollTo(0,0)});
+$('phome').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;const k=+b.dataset.ps;$('phome').hidden=true;$('proj').hidden=false;go(k);window.scrollTo(0,0)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l==='parts')showParts();else pick(L[+b.dataset.l].ids[0])});
 $('sub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
 $('v').addEventListener('input',e=>{clearInterval(decay);val=+e.target.value;draw()});
@@ -1231,7 +1235,7 @@ const sensOpts=()=>Object.keys(SV).filter(k=>has(SV[k].p));
 const useNeo=()=>has('neo');
 const outOK=()=>has('neo')||has('rgb');
 
-const STEPN=['만다라트','컨셉 정하기','부품 고르기','알고리즘 설계','기획 카드'];const STEPS_S=['만다라트','컨셉','부품','알고리즘','카드'];const PAN=['psM','ps0','ps1','ps2','ps3'];
+const STEPN=['만다라트','컨셉 정하기','부품 고르기','알고리즘 설계','기획 카드','실제 제작'];const STEPS_S=['만다라트','컨셉','부품','알고리즘','카드','제작'];const PAN=['psM','ps0','ps1','ps2','ps3','ps4'];
 function todo(){
   const s=Q.st2,n=Q.mc.filter(Boolean).length,it=[];
   const ok=(t,c)=>it.push([c?'ok':'',t]),op=t=>it.push(['opt',t]);
@@ -1239,7 +1243,8 @@ function todo(){
   if(s===1){ok('응원 상황 고르기',!!Q.sit);ok(`5W1H 적기 (${W5.filter(([k])=>Q.w5[k]&&Q.w5[k].trim()).length}/6)`,W5.every(([k])=>Q.w5[k]&&Q.w5[k].trim()));ok('컨셉 이름 쓰기',!!Q.cname)}
   if(s===2){ok('센서 고르기',sensOpts().length>0);ok('빛 부품 고르기',outOK());ok('회로 연결 연습 → 연결 성공',!!(WS.wP&&WS.wP.ok))}
   if(s===3){ok('센서 · 기준 · 빛 고르기',Q.rules.length>0);ok('응원봉 슬라이더로 테스트',!!Q.tested);op('아래 블록 그림 확인')}
-  if(s===4){ok('기대 효과 2개 쓰기',!!(Q.ef1&&Q.ef2));ok('카드 복사 → 패들렛',!!Q.copied);op('아래 ⑤ 실제로 만들기')}
+  if(s===4){ok('기대 효과 2개 쓰기',!!(Q.ef1&&Q.ef2));ok('카드 복사 → 패들렛',!!Q.copied);op('다 쓰면 [다음 →] ⑤ 실제 제작')}
+  if(s===5){const n=(Q.bchk||[]).filter(Boolean).length;ok(`체크리스트 (${Math.min(n,BL.length)}/${BL.length})`,BL.every((t,i)=>Q.bchk&&Q.bchk[i]));op('회로도 → 엠블럭 블록 → 체크리스트 순서로')}
   $('todo').innerHTML=`<b class="tt">지금 할 일</b>`+it.map(([c,t],i)=>`<span class="${c}">${c==='opt'?'':`<i>${c==='ok'?'✓':i+1}</i>`}${t}</span>`).join('');
 }
 const MK={snd:['박수 감지','음악 반응','소리만큼 켜기','소리 크면 켜짐','소리 단계별 색','조용하면 꺼짐','박수 치면 색 바꾸기','응원 구호','사운드 센서'],
@@ -1262,19 +1267,19 @@ function applyMandal(){
   const used=Q.mc.filter(v=>[...Object.values(MK).flat(),...Object.values(MC).flat(),...Object.values(MP).flat(),'RGB 섞기','네오픽셀'].includes(v));
   Q.preset=used.join(', ');saveQ();
 }
-function steps(){todo();$('steps').innerHTML=STEPN.map((n,i)=>`<button data-s="${i}" aria-current="${Q.st2===i}" class="${done(i)?'done':''}"><b>${'⓪①②③④'[i]}</b><span class="ln">${n}</span><span class="sn">${STEPS_S[i]}</span></button>`).join('')}
-function done(i){if(i===0)return Q.mc.filter(Boolean).length===8;i--;if(i===0)return!!(Q.sit&&Q.cname);if(i===1)return outOK()&&sensOpts().length>0;if(i===2)return Q.rules.length>0;return!!(Q.ef1&&Q.ef2)}
-function go(i){if(Q.st2===0&&i>0)applyMandal();Q.st2=clamp(i,0,4);saveQ();
+function steps(){todo();$('steps').innerHTML=STEPN.map((n,i)=>`<button data-s="${i}" aria-current="${Q.st2===i}" class="${done(i)?'done':''}"><b>${'⓪①②③④⑤'[i]}</b><span class="ln">${n}</span><span class="sn">${STEPS_S[i]}</span></button>`).join('')}
+function done(i){if(i===5)return BL.every((t,k)=>Array.isArray(Q.bchk)&&Q.bchk[k]);if(i===0)return Q.mc.filter(Boolean).length===8;i--;if(i===0)return!!(Q.sit&&Q.cname);if(i===1)return outOK()&&sensOpts().length>0;if(i===2)return Q.rules.length>0;return!!(Q.ef1&&Q.ef2)}
+function go(i){if(Q.st2===0&&i>0)applyMandal();Q.st2=clamp(i,0,5);saveQ();
   PAN.forEach((id,k)=>$(id).hidden=k!==Q.st2);
-  $('pprev').style.visibility=Q.st2?'visible':'hidden';$('pnext').textContent=Q.st2===4?'처음 단계로':'다음 →';
+  $('pprev').style.visibility=Q.st2?'visible':'hidden';$('pnext').textContent=Q.st2===5?'처음 단계로':'다음 →';
   clearInterval(ptimer);ptimer=null;
-  const s=Q.st2;if(s===0)rM();if(s===1)r0();if(s===2)r1();if(s===3){r2();restart()}if(s===4)r3();
+  const s=Q.st2;if(s===0)rM();if(s===1)r0();if(s===2)r1();if(s===3){r2();restart()}if(s===4)r3();if(s===5)build();
   steps();
 }
 function restart(){clearInterval(ptimer);ptimer=setInterval(()=>{frame++;drawMine()},SPD.find(x=>x.id===Q.spd).ms)}
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.s)});
 $('pprev').addEventListener('click',()=>go(Q.st2-1));
-$('pnext').addEventListener('click',()=>{go(Q.st2===4?0:Q.st2+1);window.scrollTo({top:$('proj').offsetTop-10})});
+$('pnext').addEventListener('click',()=>{go(Q.st2===5?0:Q.st2+1);window.scrollTo({top:$('proj').offsetTop-10})});
 
 function chipRow(el,list,isOn,onPick,dot){
   $(el).innerHTML=list.map((x,i)=>{const id=x.id||x;const n=x.n||x;return`<button data-i="${i}" aria-pressed="${isOn(id)}"${x.dis?' disabled style="opacity:.4"':''}>${dot?`<i class="dot" style="background:${x.c?`rgb(${x.c})`:'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>`:''}${esc(n)}</button>`}).join('');
@@ -1453,7 +1458,7 @@ function pcode(){$('pcode').innerHTML=blocksHTML();$('pflow').innerHTML=flowHTML
 /* ④ */
 function sitTxt(){return Q.sit==='기타'?(Q.sitx||'기타'):(Q.sit||'(상황)')}
 function partsTxt(){return PARTS.filter(p=>has(p.id)&&p.pin!=='-').map(p=>`${p.n} → ${p.pin}`).join(', ')||'(부품)'}
-function r3(){$('ef1').value=Q.ef1;$('ef2').value=Q.ef2;card();build()}
+function r3(){$('ef1').value=Q.ef1;$('ef2').value=Q.ef2;card()}
 const BL=['앱 ③에서 시뮬레이션으로 내 설계가 맞게 빛나는지 확인했어요','회로도를 보고 실제 선을 모두 연결했어요 (+ → 5V, - → GND)','엠블럭에서 블록을 똑같이 만들었어요','업로드 모드로 아두이노에 올렸어요','센서를 움직였을 때 빛이 설계대로 바뀌었어요','(시연용) 9V 배터리를 VIN · GND에 연결해 USB 없이도 켜져요'];
 function build(){
   const ids=Q.parts.filter(x=>x!=='nano');
@@ -1465,7 +1470,7 @@ function build(){
   $('blist').innerHTML=L.map((t,i)=>`<label><input type="checkbox" data-i="${i}"${Q.bchk[i]?' checked':''}>${t}</label>`).join('');
   const n=L.filter((t,i)=>Q.bchk[i]).length;$('bdone').textContent=n===L.length?'완성! 내 치얼업 메이트가 빛나요!':`${n} / ${L.length}`;
 }
-$('blist').addEventListener('change',e=>{const i=+e.target.dataset.i;if(!Array.isArray(Q.bchk))Q.bchk=[];Q.bchk[i]=e.target.checked;saveQ();build()});
+$('blist').addEventListener('change',e=>{const i=+e.target.dataset.i;if(!Array.isArray(Q.bchk))Q.bchk=[];Q.bchk[i]=e.target.checked;saveQ();build();steps()});
 function card(){
   const w5=W5.filter(([k])=>Q.w5[k]).map(([k])=>`<b>${k}</b> ${esc(Q.w5[k])}`).join('<br>');
   const parts=PARTS.filter(p=>has(p.id)&&p.pin!=='-').map(p=>`${p.n} → <b>${p.pin}</b>`).join('<br>')||'-';
