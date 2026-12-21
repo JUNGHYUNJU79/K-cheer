@@ -616,7 +616,8 @@ details.more[open] summary{margin-bottom:10px}
 .w5{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
 @media(max-width:640px){.w5{grid-template-columns:minmax(0,1fr)}}
 .w5 label{font-weight:700}.w5 label span{color:#7b4dff;font-family:"JetBrains Mono",monospace;margin-right:6px}
-.w5 input{width:100%;min-height:44px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:4px}
+.w5 input,.w5 textarea{width:100%;min-height:44px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:4px}
+.w5 .w5how{grid-column:1/-1}.w5 textarea{display:block;resize:vertical;line-height:1.5}
 table.parts{width:100%;border-collapse:collapse;font-size:15px}
 .parts th{background:#f1ebff;color:#5a3cc8;text-align:start;padding:8px}
 .parts td{border-bottom:1px solid var(--line);padding:8px;vertical-align:middle}
@@ -1353,9 +1354,9 @@ function r0(){
   chipRow('sit',SIT,v=>Q.sit===v,v=>{Q.sit=v;saveQ();r0();steps()});
   $('sitx').hidden=Q.sit!=='기타';$('sitx').value=Q.sitx;
   chipRow('lway',LWAY,v=>Q.lway.includes(v),v=>{Q.lway=Q.lway.includes(v)?Q.lway.filter(x=>x!==v):[...Q.lway,v];saveQ();r0()});
-  if(!$('w5').children.length){$('w5').innerHTML=W5.map(([k,q,ph])=>`<label>${'<span>'+k+'</span>'+q}<input type="text" data-k="${k}" maxlength="50" placeholder="${ph}"></label>`).join('');
+  if(!$('w5').children.length){$('w5').innerHTML=W5.map(([k,q,ph])=>k==='How'?`<label class="w5how">${'<span>'+k+'</span>'+q} <small style="font-weight:400;color:var(--mute)">(150자까지)</small><textarea data-k="${k}" maxlength="150" rows="3" placeholder="${ph}"></textarea></label>`:`<label>${'<span>'+k+'</span>'+q}<input type="text" data-k="${k}" maxlength="50" placeholder="${ph}"></label>`).join('');
     $('w5').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){Q.w5[k]=e.target.value;saveQ();todo()}});}
-  $('w5').querySelectorAll('input').forEach(i=>i.value=Q.w5[i.dataset.k]||'');
+  $('w5').querySelectorAll('input,textarea').forEach(i=>i.value=Q.w5[i.dataset.k]||'');
   $('cname').value=Q.cname;
 }
 $('sitx').addEventListener('input',e=>{Q.sitx=e.target.value;saveQ()});
