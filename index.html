@@ -932,14 +932,14 @@ function wRgb(p,s){
   const nm=['빨','초','파'].filter((_,i)=>lit[i]);
   g+=`<text x="${cx}" y="${cy+38}" text-anchor="middle" font-size="11" font-weight="700" fill="${on?'#fff':'#bbb'}">${!gnd?'GND부터 연결':on?(nm.length===3?'흰색 켜짐!':nm.join('+')+' 켜짐'):'색 핀을 연결'}</text>`;
   return g}
-function wLayout(ids,extra=0){
+function wLayout(ids,extra=0,G=0){ // G: 회로도에서 부품과 나노 사이를 더 띄우는 간격
   const W=760,gap=22,pos={};
   const grp={up:ids.filter(i=>wSide(i)==='up'),down:ids.filter(i=>wSide(i)==='down')};
   const upH=grp.up.length?0:-170;
   const place=(list,y)=>{const exOf=id=>extra||(id==='neo'?100:id==='rgb'?96:0);const ws=list.map(id=>Math.max(130,WP[id].pins.length*46+20)+exOf(id));const tot=ws.reduce((a,b)=>a+b,0)+gap*Math.max(0,list.length-1);let x=Math.max(10,(W-tot)/2);list.forEach((id,i)=>{pos[id]={x,y,w:ws[i],pw:ws[i]-exOf(id)};x+=ws[i]+gap})};
   place(grp.up,70);
-  const off=upH;place(grp.down,off+BY.bot+110);
-  return{pos,off,vy:grp.up.length?58:0,h:off+BY.bot+110+(grp.down.length?90:10)};
+  const off=upH+(grp.up.length?G:0),dg=grp.down.length?G:0;place(grp.down,off+BY.bot+110+dg);
+  return{pos,off,vy:grp.up.length?58:0,h:off+BY.bot+110+dg+(grp.down.length?90:10)};
 }
 function endXY(L,id,i){const p=L.pos[id],n=WP[id].pins.length,sp=(p.pw-20)/n,up=wSide(id)==='up';return[p.x+10+sp*(i+.5),up?p.y+80:p.y]}
 function wMount(el,ids,onOk){const key=ids.join(',');let s=WS[el];if(!s||s.key!==key){s=WS[el]={key,conn:{},sel:null,res:null,ok:false}}s.ids=ids;s.onOk=onOk;wDraw(el)}
@@ -957,7 +957,7 @@ addEventListener('resize',()=>Object.keys(WS).forEach(k=>WS[k]&&wAlign(k)));
 function wDraw0(el){
   const s=WS[el],box=$(el);if(!box)return;
   if(!s.ids.length){box.innerHTML='<p class="warn">연결할 부품이 없어요. 센서나 빛 부품을 골라 주세요.</p>';return}
-  const L=wLayout(s.ids,s.live?100:0),o=L.off;s.L=L;let g=`<g transform="translate(0 ${o})">`;
+  const L=wLayout(s.ids,s.live?100:0,s.diagram?90:0),o=L.off;s.L=L;let g=`<g transform="translate(0 ${o})">`;
   // 브레드보드 + 나노
   g+=`<rect x="110" y="182" width="640" height="228" rx="10" fill="#ecebe6" stroke="#d6d3c8"/>`;
   for(let i=0;i<15;i++)for(let k=0;k<NH;k++){['T','B'].forEach(sd=>{const h=`${sd}.${i}.${k}`,[x,y]=holeXY(h);g+=`<rect class="hole" data-h="${h}" x="${x-9}" y="${y-9}" width="18" height="18" rx="4" fill="#bfbdb4" stroke="#a9a69b"><title>${(sd==='T'?TOP:BOT)[i]} 줄</title></rect>`})}
@@ -973,10 +973,13 @@ function wDraw0(el){
   s.ids.forEach(id=>{const p=L.pos[id],up=wSide(id)==='up';g+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="80" rx="12" fill="#222" stroke="#555"/>${s.live?`<defs><filter id="lpBl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter></defs>`+lpVis(id,p,s):(id==='neo'?neoRing(p.x+p.pw+50,p.y+40,lpEval('neo',s).work?[...Array(8)].map((_,i)=>`hsl(${i*45} 100% 55%)`):null):id==='rgb'?wRgb(p,s):'')}<text x="${p.x+p.pw/2}" y="${up?p.y+28:p.y+62}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${WP[id].n}</text>`;
     WP[id].pins.forEach((pn,i)=>{const[x,y]=endXY(L,id,i);const blank=id==='lux'&&pn[0]==='+';g+=`<text x="${x}" y="${up?y-14:y+28}" text-anchor="middle" font-size="${blank?12:15}" fill="${blank?'#9a9a9a':'#fff'}" font-weight="700" font-family="JetBrains Mono">${blank?'(+)':pn[0]}</text>`});if(id==='lux')g+=`<text x="${p.x+p.pw/2}" y="${up?p.y+48:p.y+76}" text-anchor="middle" font-size="11" fill="#bbb">가운데 핀은 글씨 없음 = +</text>`});
   if(s.diagram){
+    const tgt=(t,up)=>{let side,idx;if(t==='GND'){side=up?'T':'B';idx=(side==='T'?TOP:BOT).indexOf('GND')}else{side=TOP.includes(t)?'T':'B';idx=(side==='T'?TOP:BOT).indexOf(t)}return[px(idx),(side==='T'?BY.top:BY.bot)+o,side]};
+    // 점퍼선 (부품 핀 → 나노 핀)
+    s.ids.forEach(id=>{const up=wSide(id)==='up';WP[id].pins.forEach((pn,i)=>{const t=pn[2];if(!t)return;const[x1,y1]=endXY(L,id,i),[x2,y2,sd]=tgt(t,up),col=WC[pn[1]];
+      const d=`M${x1} ${y1} C${x1} ${up?y1+70:y1-70},${x2} ${up?y2-80:y2+80},${x2} ${y2}`;
+      g+=`<path d="${d}" stroke="#2a1f45" stroke-width="7" fill="none" opacity=".3"/><path d="${d}" stroke="${col}" stroke-width="5" fill="none"/><circle cx="${x2}" cy="${y2}" r="6" fill="${col}" stroke="#2a1f45" stroke-width="1.5"/><circle cx="${x2}" cy="${y2}" r="13" fill="none" stroke="${col}" stroke-width="4"/>`})});
     s.ids.forEach(id=>{const up=wSide(id)==='up';WP[id].pins.forEach((pn,i)=>{const[x,y]=endXY(L,id,i);const col=WC[pn[1]];
-      g+=`<circle cx="${x}" cy="${y}" r="12" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${up?y+30:y-18}" text-anchor="middle" font-size="${pn[2]?14:11}" font-weight="700" fill="${pn[2]?'#2a1f45':'#9a9a9a'}" font-family="JetBrains Mono">${pn[2]?'→'+pn[2]:'안 씀'}</text>`;
-      const t=pn[2];if(!t)return;let side,idx;if(t==='GND'){side=up?'T':'B';idx=(side==='T'?TOP:BOT).indexOf('GND')}else{side=TOP.includes(t)?'T':'B';idx=(side==='T'?TOP:BOT).indexOf(t)}
-      const cy=(side==='T'?BY.top:BY.bot)+o;g+=`<circle cx="${px(idx)}" cy="${cy}" r="13" fill="none" stroke="${col}" stroke-width="4"/>`})});
+      g+=`<circle cx="${x}" cy="${y}" r="12" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${up?x+16:x+16}" y="${up?y+30:y-20}" text-anchor="start" font-size="${pn[2]?14:11}" font-weight="700" fill="${pn[2]?'#2a1f45':'#9a9a9a'}" font-family="JetBrains Mono" stroke="#fff" stroke-width="4" paint-order="stroke">${pn[2]?'→'+pn[2]:'안 씀'}</text>`})});
     box.innerHTML=`<div class="wsv"><svg viewBox="0 ${L.vy} 760 ${L.h-L.vy}" role="img" aria-label="회로도">${g}</svg></div>`;return}
   // 선
   Object.entries(s.conn).forEach(([k,h])=>{const[id,i]=k.split(':');const[x1,y1]=endXY(L,id,+i);let[x2,y2]=holeXY(h);y2+=o;
